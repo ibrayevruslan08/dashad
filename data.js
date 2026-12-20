@@ -2,7 +2,7 @@
 window.CC = {
   updated: '2026-12-20',
   /* Google Apps Script web-app URL (see backend/SETUP.md). */
-  api: '',
+  api: 'https://script.google.com/macros/s/AKfycbwnwtjYZJGvHUrLrCXYvvOBGo8RezFhZjrgbGYkOGlrplu4AIpO7a1ukq0C_NRn3uQK/exec',
   company: {
     name: 'Dashad Group',
     tag: 'Застройщик Северного Кипра · Trust, Invest, Win',
