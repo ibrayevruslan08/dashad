@@ -611,3 +611,6 @@ footer.f{border-top:5px solid transparent;border-image:var(--wood) 30 / 5px 0 0 
 .pbtn button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
 .pbtn button[aria-pressed=true] small{color:#fff}
 .plansel p{font-size:12.5px;color:var(--mut);margin-top:7px}
+
+.lines .mutd small{display:block;font-size:11.5px;opacity:.85}
+.lines .bcn span{font-size:11.5px;line-height:1.4}
