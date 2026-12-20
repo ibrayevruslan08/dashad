@@ -275,7 +275,7 @@ function linesHtml(p){
     return '<div class="gh"><span>' + esc(g.p.short) + ' · ' + esc(sc.P.n) + '</span><b>' + money(sc.base) + '</b></div>' +
       (sc.disc ? '<div><span>Скидка по плану ' + String(sc.P.disc).replace('.', ',') + '%</span><b class="ok">− ' + money(sc.disc) + '</b></div><div><span>К оплате</span><b>' + money(sc.net) + '</b></div>' : '') +
       sc.rows.map((r, i) => '<div class="sg sg' + i + '"><span><i></i>' + esc(r.l) + ' ' + String(r.pct).replace('.', ',') + '%<small>' + esc(r.when) + '</small></span><b>' + (r.cnt > 1 ? money(r.per) + ' × ' + r.cnt : money(r.amt)) + '</b></div>').join('') +
-      (sc.vat ? '<div class="mutd"><span>НДС ' + sc.vatP + '% (отдельно)</span><b>' + money(sc.vat) + '</b></div>' : '') +
+      (() => {const K = window.KIPDF, cs = K.costs(sc.net, sc.vatP), ct = cs.reduce((a, c) => a + c.amt, 0); return '<div class="gh bch"><span>Дополнительные расходы покупателя</span><b>≈ ' + money(ct) + '</b></div>' + cs.map(c => '<div class="mutd"><span>' + esc(c.n) + ' ' + (c.pct ? K.pctS(c.pct) : 'от ' + money(c.gbp)) + '<small>' + esc(c.w) + '</small></span><b>' + money(c.amt) + '</b></div>').join('') + '<div class="mutd bcn"><span>' + esc(K.COSTS_NOTE) + '</span></div>'})() +
       (sc.rent ? '<div class="mutd"><span>Гарантия аренды ' + sc.rent.pct + '% × ' + sc.rent.years + ' г.</span><b>≈ ' + money(sc.rent.year) + ' / год</b></div>' : '');
   }).join('');
 }
@@ -384,7 +384,7 @@ function waText(){
     L.push(''); L.push('💳 ' + (pids.length > 1 ? g.p.short + ' · ' : '') + sc.P.n + ': ' + sc.P.t);
     if (sc.disc) L.push('Скидка ' + sq(sc.P.disc) + '%: −' + money(sc.disc) + ', к оплате ' + money(sc.net));
     sc.rows.forEach(r => L.push('▫️ ' + r.l + ' ' + sq(r.pct) + '% (' + r.when + '): ' + (r.cnt > 1 ? r.cnt + ' × ' + money(r.per) : money(r.amt))));
-    if (sc.vat) L.push('НДС ' + sc.vatP + '%: ' + money(sc.vat) + ', оплачивается отдельно');
+    {const cs = window.KIPDF.costs(sc.net, sc.vatP), ct = cs.reduce((a, c) => a + c.amt, 0); L.push(''); L.push('🧾 Расходы покупателя ≈ ' + money(ct) + ':'); cs.forEach(c => L.push('• ' + c.n + ' ' + (c.pct ? window.KIPDF.pctS(c.pct) : 'от ' + money(c.gbp)) + ': ' + money(c.amt) + ' (' + c.w + ')')); L.push('Цена + расходы: ' + money(sc.net + ct))}
     if (sc.rent) L.push('Гарантия аренды ' + sc.rent.pct + '% в год на ' + sc.rent.years + ' г. (≈ ' + money(sc.rent.year) + ' в год)');
   });
   if (p.t) {L.push(''); L.push('Итого к оплате: ' + money(p.t))}

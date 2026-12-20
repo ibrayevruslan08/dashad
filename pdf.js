@@ -94,6 +94,11 @@ const plural = (n, a, b, c) => {n = Math.abs(n) % 100; const d = n % 10; return 
 const fitS = (ctx, s, w, sz) => {for (; sz > 18; sz -= 2) {font(ctx, 800, sz, SERIF); if (ctx.measureText(String(s)).width <= w) break} return sz};
 const pmLine = r => r.cnt > 1 ? money(r.per) + ' × ' + r.cnt : money(r.amt);
 
+/* buyer's extra costs on top of the price: VAT (5% unless the project says otherwise), stamp duty 0.5%, title deed 4% for a foreign buyer's first property (5.5% second, reduced Land Registry rate until 05.01.2027), lawyer from £2 000 */
+const COSTS_NOTE = 'Ориентировочно, от цены по договору. Титул: 4% за первую недвижимость, 5,5% за вторую (сниженная ставка до 05.01.2027); платится по ставке на дату переоформления.';
+const costs = (net, vatP) => [{n:'НДС (VAT)', pct:vatP || 5, w:'до передачи ключей'}, {n:'Гербовый сбор (stamp duty)', pct:0.5, w:'в течение 21 дня после подписания договора'}, {n:'Переоформление титула', pct:4, w:'при переоформлении, по ставке на эту дату'}, {n:'Юрист', gbp:2000, w:'до подписания договора'}].map(c => ({...c, amt:c.pct ? Math.round(net * c.pct / 100) : c.gbp}));
+const pctS = v => String(v).replace('.', ',') + '%';
+
 async function pages(OFFER, AGENT, D, UK, P){
   await fonts(); if (!brand.d) {brand.d = await load('img/logo.png'); brand.w = await load('img/logo-white.png')}
   const PJ = Object.fromEntries(D.projects.map(p => [p.id, p]));
@@ -155,7 +160,7 @@ async function pages(OFFER, AGENT, D, UK, P){
     text(ctx, pr ? money(pr) : 'По запросу', M, y + 84, {s:80, f:SERIF, c:C.tealD, max:560});
     let ly = y + 132;
     if (full > pr && pr) {const w = text(ctx, money(full), M, ly, {s:26, f:SERIF, c:C.mut}); ctx.fillStyle = C.mut; ctx.fillRect(M, ly - 9, w, 2); text(ctx, 'скидка агента ' + money(full - pr), M + w + 18, ly - 2, {s:19, w:600, c:C.teal}); ly += 42}
-    if (sc && sc.vat) {text(ctx, '+ НДС ' + sc.vatP + '%: ' + money(sc.vat) + ', оплачивается отдельно', M, ly, {s:19, w:500, c:C.mut}); ly += 36}
+    if (sc) {const ct = costs(sc.net, sc.vatP).reduce((a, c) => a + c.amt, 0); text(ctx, '+ расходы покупателя ≈ ' + money(ct) + ' (НДС, гербовый сбор, титул, юрист)', M, ly, {s:19, w:500, c:C.mut, max:600}); ly += 36}
     if (sc) {
       const px = 660, pw = W - M - px, mo = sc.rows.filter(r => r.cnt > 1), bh = 214;
       ctx.fillStyle = C.mist; ctx.fillRect(px, y - 46, pw, bh); marble(ctx, im['tex-marble-light'], px, y - 46, pw, bh, .4); wood(ctx, im['tex-wood'], px, y - 46, 7, bh);
@@ -250,6 +255,26 @@ async function pages(OFFER, AGENT, D, UK, P){
     }
   });
 
+  /* 2c. buyer's additional costs per project */
+  projs.forEach(p => {
+    const base = items.filter(i => i.pid === p.id).reduce((a, i) => a + num(i.price), 0);
+    if (!base) return;
+    const sc = p.plans && p.plans.length ? schedule(p, pidx(p.id), base) : null, net = sc ? sc.net : base, cs = costs(net, sc ? sc.vatP : p.vat), tot = cs.reduce((a, c) => a + c.amt, 0);
+    const [c, ctx] = canvas(); out.push(c);
+    marble(ctx, im['tex-marble-light'], 0, 0, W, 330, .35); wood(ctx, im['tex-wood'], 0, 330, W, 10);
+    text(ctx, 'ДОПОЛНИТЕЛЬНЫЕ РАСХОДЫ ПОКУПАТЕЛЯ · ' + p.short.toUpperCase(), M, 120, {s:17, w:700, c:C.teal, ls:4, max:W - 2 * M});
+    text(ctx, '≈ ' + money(tot) + ' сверх цены', M, 196, {s:56, f:SERIF, c:C.tealD, max:W - 2 * M});
+    text(ctx, 'Это ' + String((tot / net * 100).toFixed(1)).replace('.', ',') + '% от цены ' + money(net), M, 252, {s:22, w:500, c:C.mut, max:W - 2 * M});
+    let y = 440;
+    text(ctx, 'ПЛАТЁЖ', M, y - 30, {s:14, w:700, c:C.mut, ls:2}); text(ctx, 'КОГДА', M + 470, y - 30, {s:14, w:700, c:C.mut, ls:2}); text(ctx, 'СУММА', W - M, y - 30, {s:14, w:700, c:C.mut, ls:2, a:'right'});
+    cs.forEach((r, i) => {if (i % 2 === 0) {ctx.fillStyle = C.mist; ctx.fillRect(M - 12, y, W - 2 * M + 24, 84)}
+      text(ctx, r.n, M + 8, y + 38, {s:23, w:700, c:C.ink, max:440, min:16}); text(ctx, r.pct ? pctS(r.pct) + ' от цены' : 'от ' + money(r.gbp), M + 8, y + 68, {s:18, w:600, c:C.teal});
+      wrap(ctx, r.w, M + 470, y + 36, W - 2 * M - 470 - 200, 26, {s:18, w:500, c:C.mut, lines:2}); text(ctx, money(r.amt), W - M - 8, y + 52, {s:30, f:SERIF, c:C.tealD, a:'right'}); y += 84});
+    ctx.fillStyle = C.teal; ctx.fillRect(M, y + 16, W - 2 * M, 3);
+    text(ctx, 'Цена + расходы покупателя', M + 8, y + 76, {s:24, w:700, c:C.ink}); text(ctx, money(net + tot), W - M - 8, y + 82, {s:44, f:SERIF, c:C.tealD, a:'right'});
+    wrap(ctx, COSTS_NOTE, M + 8, y + 140, W - 2 * M - 16, 30, {s:19, w:500, c:C.mut, lines:3});
+  });
+
   /* 3. one page per project */
   projs.forEach(p => {
     const [c, ctx] = canvas(); out.push(c);
@@ -320,5 +345,5 @@ function pdf(canvases, links = []){
   push(xr + 'trailer\n<< /Size ' + id + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
   return new Blob(parts, {type:'application/pdf'});
 }
-window.KIPDF = {pages, pdf, schedule};
+window.KIPDF = {pages, pdf, schedule, costs, pctS, COSTS_NOTE};
 }
