@@ -1,1162 +1,219 @@
-/* Dashad Group agent portal data, built by build/build_data.py */
-window.KI = {
- "api": "",
- "company": {
-  "name": "Dashad Group",
-  "site": "https://dashad.co",
-  "phone": "+90 533 828 8028",
-  "phone2": "+90 533 828 1728",
-  "email": "info@dashadgroup.com",
-  "address": "Gazimağusa–Karpaz Anayolu, Yeniboğaziçi, Северный Кипр",
-  "sales": [
-   [
-    "Burcu Ölmez",
-    "Senior Sales Director",
-    "+905338283828"
-   ],
-   [
-    "Amir Beheshti",
-    "International Department",
-    "+905338284728"
-   ],
-   [
-    "Payam Hamidi",
-    "Farsi Department",
-    "+905338281728"
-   ]
-  ]
- },
- "projects": [
+/* Dashad Group · agent portal data. Units come from the developer's price lists (build/make_units.py → build_data.py); texts are edited here. */
+window.CC = {
+  updated: '2026-12-20',
+  /* Google Apps Script web-app URL (see backend/SETUP.md). */
+  api: '',
+  company: {
+    name: 'Dashad Group',
+    tag: 'Застройщик Северного Кипра · Trust, Invest, Win',
+    phones: [['+90 533 828 80 28', 'офис продаж'], ['+90 533 828 38 28', 'Burcu Ölmez, директор по продажам'], ['+90 533 828 47 28', 'Amir Beheshti, международный отдел']],
+    emails: ['info@dashadgroup.com'],
+    address: 'Gazimağusa–Karpaz Anayolu, Йени Богазичи, Северный Кипр',
+    site: 'https://dashad.co',
+    drive: ''
+  },
+
+  /* Payment presets. Sources: the payment-plan PDFs on the Dashad Drive (Selaron, Richmond Park).
+     dep — deposit in £, depPct — deposit in % of the price, pd — the developer's discount for the plan in %, rent — rental guarantee [% a year, years]. */
+  plans: [
+    {id:'s1', n:'План 1 · 35% + до и после ключей', t:'Депозит 5% и ещё 30% в течение месяца · 35% платежами до передачи ключей (декабрь 2027) · 30% платежами 20 месяцев после ключей',
+     p:{depPct:5, down:35, downN:1, downIn:1, n:0, every:1, keys:1, keysShare:35, after:20}},
+    {id:'s2', n:'План 2 · 65% до ключей, скидка 5%', t:'Скидка 5% · депозит 5% и ещё 30% в течение месяца · 65% платежами до передачи ключей (декабрь 2027)',
+     p:{pd:5, depPct:5, down:35, downN:1, downIn:1, n:0, every:1, keys:1, keysShare:65, after:0}},
+    {id:'s3', n:'План 3 · 50% + 20% + 30% после, скидка 5%', t:'Скидка 5% · депозит 5% и ещё 45% в течение месяца · 20% платежами до ключей · 30% платежами 12 месяцев после ключей',
+     p:{pd:5, depPct:5, down:50, downN:1, downIn:1, n:0, every:1, keys:1, keysShare:20, after:12}},
+    {id:'s4', n:'План 4 · аренда 7% на 3 года', t:'Гарантия аренды 7% в год на 3 года · депозит 5% и ещё 35% в течение месяца · 60% платежами до передачи ключей',
+     p:{depPct:5, down:40, downN:1, downIn:1, n:0, every:1, keys:1, keysShare:60, after:0}, rent:[7, 3]},
+    {id:'s5', n:'План 5 · 100%, скидка 12,5%', t:'Скидка 12,5% при полной оплате · гарантия аренды 7% в год на 4 года',
+     p:{pd:12.5, depPct:5, down:100, downIn:0, n:0, every:1, keys:0, after:0}, rent:[7, 4]},
+    {id:'r1', n:'70% + 12 месяцев, скидка 10%', t:'Скидка 10% · депозит 5% и ещё 65% в течение месяца · 30% равными платежами 12 месяцев',
+     p:{pd:10, depPct:5, down:70, downN:1, downIn:1, n:12, every:1, keys:0, after:0}},
+    {id:'r2', n:'100% · аренда 6% на 2 года', t:'Полная оплата · гарантия аренды 6% в год на 2 года',
+     p:{depPct:5, down:100, downIn:0, n:0, every:1, keys:0, after:0}, rent:[6, 2]},
+    {id:'cash', n:'100% оплата', t:'Депозит 5%, остаток в течение месяца',
+     p:{depPct:5, down:100, downIn:1, n:0, every:1, keys:0, after:0}},
+    {id:'own', n:'Своя рассрочка', t:'Любой первый взнос, срок и периодичность — после согласования с застройщиком',
+     p:{depPct:5, down:50, downIn:1, n:18, every:1, keys:0, after:0}}
+  ],
+
+  /* Costs on top of the price (Northern Cyprus purchase costs; amounts are estimates to confirm with the lawyer). */
+  extras: [
+    {id:'vat', n:'НДС (VAT)', pct:5, when:'по счёту застройщика, обычно до передачи ключей', only:['sel', 'rp']},
+    {id:'stamp', n:'Гербовый сбор (stamp duty)', pct:0.5, when:'в течение 21 дня после подписания договора'},
+    {id:'title', n:'Переоформление титула (title deed)', pct:3, pct2:6, when:'при переоформлении титула на покупателя'},
+    {id:'lawyer', n:'Юрист', gbp:2000, when:'до подписания договора'}
+  ],
+
+  projects: [
   {
-   "id": "selaron",
-   "name": "Selaron Residence",
-   "short": "Selaron",
-   "place": "Long Beach, Искеле",
-   "tag": "Квартиры и лофты-триплексы с садами на крыше в 500 м от пляжа",
-   "hero": "sel-hero",
-   "thumb": "sel-pool",
-   "logo": "selaron",
-   "status": "Строится · ключи в декабре 2027",
-   "about": "Selaron Residence стоит в районе Long Beach, в 500 м от песчаного пляжа и в 50 м от леса Long Beach. 48 квартир в двух блоках: студии и квартиры 1+1 и 2+1 с садом у бассейна, а также лофты-триплексы с лестницей на собственную крышу-террасу с видом на море. Внутри комплекса крытый и открытый бассейны, SPA, фитнес, кафе и детский клуб.",
-   "facts": [
-    [
-     "29 из 48",
-     "квартир свободно · 5 в резерве"
+    id:'sel', name:'Selaron Residence', sub:'Квартиры и лофты у пляжа', place:'Long Beach, Искеле', short:'Selaron',
+    status:'Сдача: декабрь 2027', keys:'2027-12', priceDate:'14.11.2026', plans:['s1', 's2', 's3', 's4', 's5', 'own'],
+    hero:'sel-hero', logo:'sel',
+    lead:'48 квартир в двух блоках в 500 метрах от песчаного пляжа Long Beach: студии и квартиры с садом у бассейна и лофты-триплексы со своей крышей-террасой.',
+    about:[
+      'Selaron Residence стоит в районе Long Beach, в 500 метрах от песчаного пляжа и в 50 метрах от леса Long Beach. 48 квартир в двух блоках, A и B.',
+      'На цокольном этаже — студии и квартиры 1+1 и 2+1 с садом у бассейна. Выше — лофты-триплексы 1+1, 2+1 и 3+1 с лестницей на собственную крышу-террасу с видом на море.',
+      'В комплексе крытый и открытый бассейны, SPA, фитнес, кафе и детский клуб. Сдача ключей — декабрь 2027.'
     ],
-    [
-     "500 м",
-     "до песчаного пляжа"
+    facts:[['48','квартир в 2 блоках'],['500 м','до песчаного пляжа'],['Декабрь 2027','сдача ключей'],['до 12,5%','скидка при 100% оплате']],
+    amen:['Крытый и открытый бассейны','Детские бассейны','SPA-центр','Джакузи на крышах лофтов','Фитнес-зал','Кафе и рестораны на территории','Детский клуб и площадка','Шаттл до пляжа','Охрана 24/7','Парковка'],
+    inv:[['Гарантия аренды 7%','на 3 или 4 года по планам 4 и 5'],['Скидка до 12,5%','при полной оплате'],['Рассрочка после ключей','30% платежами 20 месяцев после сдачи'],['Лофты с крышей','своя терраса на крыше до 66 м² с видом на море']],
+    loc:[['Пляж Long Beach', 2], ['Банк и банкоматы', 2], ['АЗС и супермаркеты', 3], ['Античный город Саламис', 5], ['Колледж и школы', 5], ['Центр Фамагусты', 7], ['Аэропорт Эрджан', 40]],
+    gallery:['sel-hero','sel-pool','sel-gate','sel-roof','sel-loft','sel-living','sel-kitchen','sel-bed','sel-indoor','sel-spa','sel-cafe','sel-aerial','sel-top','sel-street'],
+    masterplan:'sel-loc', mapNote:'Расположение комплекса в районе Long Beach.',
+    folder:'https://drive.google.com/drive/folders/1iN7W5sc0jJt2rJ-lcWmHYXtji2VqWg--',
+    docs:[['Брошюра (RU)','https://drive.google.com/file/d/1MIQFRyYu3cAYA_F-I8nzMWnKKrz-8Q5m/view'],['Брошюра (EN)','https://drive.google.com/file/d/1dbfUS6O0mp5BX4k1zD6tdBKqrMHc5RcH/view'],['Прайс-лист','https://drive.google.com/file/d/1K1iXDf7aI_Dvr4bVLuk3nefyjq-j0NTV/view'],['Планы оплаты','https://drive.google.com/file/d/1pUuIQoqk3QIr4AokmyFDaLQWzIxwkUw9/view'],['Планировки (PDF)','https://drive.google.com/file/d/16oMZZ2ldVUO_EQEGk0EyYA8v8k2qt7kn/view'],['Планировки 2D и 3D','https://drive.google.com/drive/folders/11r-YwTD2DhZHhGGHF6ZHkryKHWd2u2PJ'],['Рендеры фасадов','https://drive.google.com/drive/folders/1iN7W5sc0jJt2rJ-lcWmHYXtji2VqWg--'],['Рендеры инфраструктуры','https://drive.google.com/drive/folders/13Pn-FsdJGQZGOD1OheJ_qj8QmqEKS28U'],['Интерьеры лофтов','https://drive.google.com/drive/folders/1vWvEPpxldXiAnduPwX3fDQgHBaP2MBXE'],['Интерьеры квартир','https://drive.google.com/drive/folders/1H23dcT8SSHf4BnctZiUidOr2xcVyxQjh'],['Видео проекта','https://drive.google.com/drive/folders/1-1LtXUR638RxfHMcLznerlkh2Am5s7m8'],['Видео локации','https://drive.google.com/file/d/1niHrgEIMahV7RDcU574sFYXhzXdHuo05/view'],['Ход строительства','https://drive.google.com/drive/folders/16ipFPGITtcNWTSKOVoATvEEBk3VDxls0']],
+    types:[
+      {id:'st', name:'Студия с садом', cat:'Студия, цокольный этаж с садом', blocks:'Блоки A и B',
+       desc:'Студия 57 м²: 36 м² внутри и 18 м² сада с террасой у бассейна.',
+       feat:['57 м² общая, 36 м² внутри','Сад и терраса 18 м²','Выход к бассейну'],
+       ext:['sel-pool','sel-gate','sel-street'], int:['sel-living','sel-kitchen','sel-bed'], plans:[['img/kp/sel-p36.jpg','Студия, планировка']]},
+      {id:'g11', name:'Квартира 1+1 с садом', cat:'1+1, цокольный этаж с садом', blocks:'Блоки A и B',
+       desc:'Квартира 1+1: всего 99 м², из них 58 м² внутри и 35 м² сада с террасой у бассейна.',
+       feat:['99 м² общая, 58 м² внутри','Сад и терраса 35 м²','Отдельная спальня','Выход к бассейну'],
+       ext:['sel-pool','sel-pool2','sel-gate'], int:['sel-living','sel-kitchen','sel-bed'], plans:[['img/kp/sel-p37.jpg','Квартира 1+1, планировка']]},
+      {id:'g21', name:'Квартира 2+1 с садом', cat:'2+1, цокольный этаж с садом', blocks:'Блоки A и B',
+       desc:'Квартира 2+1: всего 110 м², из них 73 м² внутри и 25 м² сада с террасой у бассейна.',
+       feat:['110 м² общая, 73 м² внутри','Сад и терраса 25 м²','Две спальни'],
+       ext:['sel-pool2','sel-pool','sel-street'], int:['sel-living','sel-kitchen','sel-bed'], plans:[['img/kp/sel-p38.jpg','Квартира 2+1, планировка']]},
+      {id:'l11', name:'Лофт-триплекс 1+1', cat:'1+1, три уровня с террасой на крыше', blocks:'Блоки A и B',
+       desc:'Лофт 1+1: всего 101 м², из них 68 м² на этаже и мезонине и своя терраса на крыше 30 м² с видом на море.',
+       feat:['101 м² общая, 68 м² внутри','Терраса на крыше 30 м²','Мезонин'],
+       ext:['sel-loft','sel-roof','sel-top'], int:['sel-living','sel-kitchen','sel-bed'], plans:[['img/kp/sel-p39.jpg','Лофт 1+1, планировка']]},
+      {id:'l21', name:'Лофт-триплекс 2+1', cat:'2+1, три уровня с террасой на крыше', blocks:'Блоки A и B',
+       desc:'Лофт 2+1: всего 163 м², из них 106 м² внутри, балкон 8 м² и своя терраса на крыше 42 м².',
+       feat:['163 м² общая, 106 м² внутри','Терраса на крыше 42 м²','Балкон 8 м²','Две спальни'],
+       ext:['sel-roof2','sel-loft','sel-top'], int:['sel-living','sel-kitchen','sel-bed'], plans:[['img/kp/sel-p40.jpg','Лофт 2+1, планировка']]},
+      {id:'lp21', name:'Лофт Premium 2+1', cat:'2+1, три уровня с большой крышей', blocks:'Блоки A и B',
+       desc:'Лофт Premium 2+1: всего 197 м², из них 132 м² внутри и терраса на крыше 65 м² с джакузи и видом на море.',
+       feat:['197 м² общая, 132 м² внутри','Терраса на крыше 65 м²','Две спальни'],
+       ext:['sel-roof','sel-roof2','sel-aerial'], int:['sel-living','sel-kitchen','sel-bed'], plans:[['img/kp/sel-p41.jpg','Лофт Premium 2+1, планировка']]},
+      {id:'l31', name:'Лофт-триплекс 3+1', cat:'3+1, три уровня с террасой на крыше', blocks:'Блоки A и B',
+       desc:'Лофт 3+1: всего 225 м², из них 125 м² внутри, балкон 20 м² и терраса на крыше 66 м².',
+       feat:['225 м² общая, 125 м² внутри','Терраса на крыше 66 м²','Балкон 20 м²','Три спальни'],
+       ext:['sel-hero','sel-roof','sel-top'], int:['sel-living','sel-kitchen','sel-bed'], plans:[['img/kp/sel-p42.jpg','Лофт 3+1, планировка']]}
     ],
-    [
-     "Декабрь 2027",
-     "сдача ключей"
-    ],
-    [
-     "До 12,5%",
-     "скидка при 100% оплате"
-    ]
-   ],
-   "keys": "2027-12",
-   "vat": 5,
-   "plans": [
-    {
-     "n": "План 1",
-     "t": "Базовый: 35% до ключей, 30% после",
-     "disc": 0,
-     "rent": null,
-     "st": [
-      [
-       "Депозит",
-       5,
-       "now"
-      ],
-      [
-       "Первый взнос",
-       30,
-       "m",
-       1
-      ],
-      [
-       "Взносы до ключей",
-       35,
-       "until"
-      ],
-      [
-       "Взносы после ключей",
-       30,
-       "after",
-       20
-      ]
-     ]
-    },
-    {
-     "n": "План 2",
-     "t": "65% до ключей · скидка 5%",
-     "disc": 5,
-     "rent": null,
-     "st": [
-      [
-       "Депозит",
-       5,
-       "now"
-      ],
-      [
-       "Первый взнос",
-       30,
-       "m",
-       1
-      ],
-      [
-       "Взносы до ключей",
-       65,
-       "until"
-      ]
-     ]
-    },
-    {
-     "n": "План 3",
-     "t": "20% до ключей, 30% после · скидка 5%",
-     "disc": 5,
-     "rent": null,
-     "st": [
-      [
-       "Депозит",
-       5,
-       "now"
-      ],
-      [
-       "Первый взнос",
-       45,
-       "m",
-       1
-      ],
-      [
-       "Взносы до ключей",
-       20,
-       "until"
-      ],
-      [
-       "Взносы после ключей",
-       30,
-       "after",
-       12
-      ]
-     ]
-    },
-    {
-     "n": "План 4",
-     "t": "60% до ключей · гарантия аренды 7% на 3 года",
-     "disc": 0,
-     "rent": [
-      7,
-      3
-     ],
-     "st": [
-      [
-       "Депозит",
-       5,
-       "now"
-      ],
-      [
-       "Первый взнос",
-       35,
-       "m",
-       1
-      ],
-      [
-       "Взносы до ключей",
-       60,
-       "until"
-      ]
-     ]
-    },
-    {
-     "n": "План 5",
-     "t": "100% оплата · скидка 12,5% и аренда 7% на 4 года",
-     "disc": 12.5,
-     "rent": [
-      7,
-      4
-     ],
-     "st": [
-      [
-       "Полная оплата",
-       100,
-       "now"
-      ]
-     ]
-    }
-   ],
-   "plan": {
-    "dep": 35,
-    "months": 32,
-    "fee": 0,
-    "text": "План 1: 5% депозит и 30% в течение месяца · 35% до сдачи ключей (декабрь 2027) · 30% в течение 20 месяцев после сдачи · НДС 5% отдельно. Другие планы: 5% скидки при 65% до сдачи, 12,5% скидки и 4 года гарантии аренды 7% при 100% оплате."
-   },
-   "amenities": [
-    {
-     "g": "Бассейны и SPA",
-     "img": "sel-indoor",
-     "l": [
-      "Крытый и открытый бассейны",
-      "Детские бассейны",
-      "SPA-центр",
-      "Джакузи на крышах лофтов"
-     ]
-    },
-    {
-     "g": "Спорт и отдых",
-     "img": "sel-gym",
-     "l": [
-      "Фитнес-зал",
-      "Прогулочные дорожки",
-      "Шаттл до пляжа"
-     ]
-    },
-    {
-     "g": "Кафе и сообщество",
-     "img": "sel-cafe",
-     "l": [
-      "Кафе и рестораны на территории",
-      "Лаунж-зоны в саду",
-      "Обслуживание на месте"
-     ]
-    },
-    {
-     "g": "Семья и безопасность",
-     "img": "sel-play",
-     "l": [
-      "Детский клуб и площадка",
-      "Ограждение и охрана 24/7",
-      "Парковка"
-     ]
-    }
-   ],
-   "location": [
-    [
-     "Пляж Long Beach",
-     2
-    ],
-    [
-     "Банк и банкоматы",
-     2
-    ],
-    [
-     "АЗС и супермаркеты",
-     3
-    ],
-    [
-     "Античный город Саламис",
-     5
-    ],
-    [
-     "Колледж и школы",
-     5
-    ],
-    [
-     "Центр Фамагусты",
-     7
-    ],
-    [
-     "Аэропорт Эрджан",
-     40
-    ]
-   ],
-   "locpic": "sel-loc",
-   "costs": [
-    [
-     "НДС при покупке",
-     "5%"
-    ],
-    [
-     "Гарантия аренды при 100% оплате",
-     "7% в год на 4 года"
-    ],
-    [
-     "Гарантия аренды по плану 4",
-     "7% в год на 3 года"
-    ]
-   ],
-   "gallery": [
-    "sel-hero",
-    "sel-pool",
-    "sel-gate",
-    "sel-roof",
-    "sel-loft",
-    "sel-living",
-    "sel-kitchen",
-    "sel-bed",
-    "sel-indoor",
-    "sel-spa",
-    "sel-cafe",
-    "sel-aerial",
-    "sel-top",
-    "sel-street"
-   ],
-   "docs": [
-    [
-     "Брошюра (RU)",
-     "https://drive.google.com/file/d/1MIQFRyYu3cAYA_F-I8nzMWnKKrz-8Q5m/view"
-    ],
-    [
-     "Брошюра (EN)",
-     "https://drive.google.com/file/d/1dbfUS6O0mp5BX4k1zD6tdBKqrMHc5RcH/view"
-    ],
-    [
-     "Прайс-лист 14.11.2026",
-     "https://drive.google.com/file/d/1K1iXDf7aI_Dvr4bVLuk3nefyjq-j0NTV/view"
-    ],
-    [
-     "Планы оплаты",
-     "https://drive.google.com/file/d/1pUuIQoqk3QIr4AokmyFDaLQWzIxwkUw9/view"
-    ],
-    [
-     "Планировки (PDF)",
-     "https://drive.google.com/file/d/16oMZZ2ldVUO_EQEGk0EyYA8v8k2qt7kn/view"
-    ],
-    [
-     "Планировки 2D и 3D",
-     "https://drive.google.com/drive/folders/11r-YwTD2DhZHhGGHF6ZHkryKHWd2u2PJ"
-    ],
-    [
-     "Рендеры фасадов",
-     "https://drive.google.com/drive/folders/1iN7W5sc0jJt2rJ-lcWmHYXtji2VqWg--"
-    ],
-    [
-     "Рендеры инфраструктуры",
-     "https://drive.google.com/drive/folders/13Pn-FsdJGQZGOD1OheJ_qj8QmqEKS28U"
-    ],
-    [
-     "Интерьеры лофтов",
-     "https://drive.google.com/drive/folders/1vWvEPpxldXiAnduPwX3fDQgHBaP2MBXE"
-    ],
-    [
-     "Интерьеры квартир",
-     "https://drive.google.com/drive/folders/1H23dcT8SSHf4BnctZiUidOr2xcVyxQjh"
-    ],
-    [
-     "Видео проекта",
-     "https://drive.google.com/drive/folders/1-1LtXUR638RxfHMcLznerlkh2Am5s7m8"
-    ],
-    [
-     "Видео локации",
-     "https://drive.google.com/file/d/1niHrgEIMahV7RDcU574sFYXhzXdHuo05/view"
-    ],
-    [
-     "Ход строительства",
-     "https://drive.google.com/drive/folders/16ipFPGITtcNWTSKOVoATvEEBk3VDxls0"
-    ]
-   ],
-   "priceDate": "2026-11-14",
-   "units": [
-    {
-     "no": "A-01",
-     "name": "Квартира 1+1 с садом у бассейна",
-     "cat": "1",
-     "block": "A",
-     "floor": "Цоколь · сад",
-     "int": 58,
-     "total": 99,
-     "price": 193000,
-     "img": "sel-pool",
-     "sheet": "kp/sel-p37.jpg",
-     "ext": 35
-    },
-    {
-     "no": "A-02",
-     "name": "Квартира 1+1 с садом у бассейна",
-     "cat": "1",
-     "block": "A",
-     "floor": "Цоколь · сад",
-     "int": 58,
-     "total": 99,
-     "price": 190000,
-     "img": "sel-pool",
-     "sheet": "kp/sel-p37.jpg",
-     "ext": 35
-    },
-    {
-     "no": "A-04",
-     "name": "Квартира 1+1 с садом у бассейна",
-     "cat": "1",
-     "block": "A",
-     "floor": "Цоколь · сад",
-     "int": 58,
-     "total": 99,
-     "price": 193000,
-     "img": "sel-pool",
-     "sheet": "kp/sel-p37.jpg",
-     "ext": 35
-    },
-    {
-     "no": "A-06",
-     "name": "Студия с садом у бассейна",
-     "cat": "st",
-     "block": "A",
-     "floor": "Цоколь · сад",
-     "int": 36,
-     "total": 57,
-     "price": 129000,
-     "img": "sel-living",
-     "sheet": "kp/sel-p36.jpg",
-     "ext": 18
-    },
-    {
-     "no": "A-09",
-     "name": "Студия с садом у бассейна",
-     "cat": "st",
-     "block": "A",
-     "floor": "Цоколь · сад",
-     "int": 36,
-     "total": 57,
-     "price": 129000,
-     "img": "sel-living",
-     "sheet": "kp/sel-p36.jpg",
-     "ext": 18
-    },
-    {
-     "no": "A-10",
-     "name": "Студия с садом у бассейна",
-     "cat": "st",
-     "block": "A",
-     "floor": "Цоколь · сад",
-     "int": 36,
-     "total": 57,
-     "price": 135000,
-     "img": "sel-living",
-     "sheet": "kp/sel-p36.jpg",
-     "ext": 18
-    },
-    {
-     "no": "A-11",
-     "name": "Квартира 2+1 с садом у бассейна",
-     "cat": "2",
-     "block": "A",
-     "floor": "Цоколь · сад",
-     "int": 73,
-     "total": 110,
-     "price": 233000,
-     "img": "sel-pool2",
-     "sheet": "kp/sel-p38.jpg",
-     "ext": 25
-    },
-    {
-     "no": "A-14",
-     "name": "Лофт-триплекс 2+1 с садом на крыше",
-     "cat": "2",
-     "block": "A",
-     "floor": "1 этаж + мезонин + крыша",
-     "int": 106,
-     "total": 163,
-     "price": 325000,
-     "img": "sel-roof2",
-     "sheet": "kp/sel-p40.jpg",
-     "ext": 8,
-     "roof": 42
-    },
-    {
-     "no": "A-15",
-     "name": "Лофт-триплекс 2+1 с садом на крыше",
-     "cat": "2",
-     "block": "A",
-     "floor": "1 этаж + мезонин + крыша",
-     "int": 106,
-     "total": 163,
-     "price": 320000,
-     "img": "sel-roof2",
-     "sheet": "kp/sel-p40.jpg",
-     "ext": 8,
-     "roof": 42
-    },
-    {
-     "no": "A-16",
-     "name": "Лофт-триплекс 2+1 с садом на крыше",
-     "cat": "2",
-     "block": "A",
-     "floor": "1 этаж + мезонин + крыша",
-     "int": 106,
-     "total": 163,
-     "price": 320000,
-     "img": "sel-roof2",
-     "sheet": "kp/sel-p40.jpg",
-     "ext": 8,
-     "roof": 42
-    },
-    {
-     "no": "A-17",
-     "name": "Лофт-триплекс 2+1 с садом на крыше",
-     "cat": "2",
-     "block": "A",
-     "floor": "1 этаж + мезонин + крыша",
-     "int": 106,
-     "total": 163,
-     "price": 322000,
-     "img": "sel-roof2",
-     "sheet": "kp/sel-p40.jpg",
-     "ext": 8,
-     "roof": 42
-    },
-    {
-     "no": "A-18",
-     "name": "Лофт-триплекс 1+1 с садом на крыше",
-     "cat": "1",
-     "block": "A",
-     "floor": "1 этаж + мезонин + крыша",
-     "int": 68,
-     "total": 101,
-     "price": 252000,
-     "img": "sel-loft",
-     "sheet": "kp/sel-p39.jpg",
-     "roof": 30
-    },
-    {
-     "no": "A-20",
-     "name": "Лофт Premium 2+1 с большой крышей",
-     "cat": "2",
-     "block": "A",
-     "floor": "1 этаж + мезонин + крыша",
-     "int": 132,
-     "total": 197,
-     "price": 340000,
-     "img": "sel-roof",
-     "sheet": "kp/sel-p41.jpg",
-     "roof": 65
-    },
-    {
-     "no": "A-21",
-     "name": "Лофт Premium 2+1 с большой крышей",
-     "cat": "2",
-     "block": "A",
-     "floor": "1 этаж + мезонин + крыша",
-     "int": 132,
-     "total": 197,
-     "price": 345000,
-     "img": "sel-roof",
-     "sheet": "kp/sel-p41.jpg",
-     "roof": 65
-    },
-    {
-     "no": "A-22",
-     "name": "Лофт-триплекс 3+1 с садом на крыше",
-     "cat": "3",
-     "block": "A",
-     "floor": "1 этаж + мезонин + крыша",
-     "int": 125,
-     "total": 225,
-     "price": 380000,
-     "img": "sel-hero",
-     "sheet": "kp/sel-p42.jpg",
-     "ext": 20,
-     "roof": 66
-    },
-    {
-     "no": "A-23",
-     "name": "Лофт-триплекс 3+1 с садом на крыше",
-     "cat": "3",
-     "block": "A",
-     "floor": "1 этаж + мезонин + крыша",
-     "int": 125,
-     "total": 225,
-     "price": 375000,
-     "img": "sel-hero",
-     "sheet": "kp/sel-p42.jpg",
-     "ext": 20,
-     "roof": 66
-    },
-    {
-     "no": "B-29",
-     "name": "Студия с садом у бассейна",
-     "cat": "st",
-     "block": "B",
-     "floor": "Цоколь · сад",
-     "int": 36,
-     "total": 57,
-     "price": 134000,
-     "img": "sel-living",
-     "sheet": "kp/sel-p36.jpg",
-     "ext": 18
-    },
-    {
-     "no": "B-31",
-     "name": "Студия с садом у бассейна",
-     "cat": "st",
-     "block": "B",
-     "floor": "Цоколь · сад",
-     "int": 36,
-     "total": 57,
-     "price": 135000,
-     "img": "sel-living",
-     "sheet": "kp/sel-p36.jpg",
-     "ext": 18
-    },
-    {
-     "no": "B-32",
-     "name": "Студия с садом у бассейна",
-     "cat": "st",
-     "block": "B",
-     "floor": "Цоколь · сад",
-     "int": 36,
-     "total": 57,
-     "price": 134000,
-     "img": "sel-living",
-     "sheet": "kp/sel-p36.jpg",
-     "ext": 18
-    },
-    {
-     "no": "B-34",
-     "name": "Квартира 1+1 с садом у бассейна",
-     "cat": "1",
-     "block": "B",
-     "floor": "Цоколь · сад",
-     "int": 58,
-     "total": 99,
-     "price": 190000,
-     "img": "sel-pool",
-     "sheet": "kp/sel-p37.jpg",
-     "ext": 35
-    },
-    {
-     "no": "B-35",
-     "name": "Квартира 1+1 с садом у бассейна",
-     "cat": "1",
-     "block": "B",
-     "floor": "Цоколь · сад",
-     "int": 58,
-     "total": 99,
-     "price": 190000,
-     "img": "sel-pool",
-     "sheet": "kp/sel-p37.jpg",
-     "ext": 35
-    },
-    {
-     "no": "B-37",
-     "name": "Квартира 1+1 с садом у бассейна",
-     "cat": "1",
-     "block": "B",
-     "floor": "Цоколь · сад",
-     "int": 58,
-     "total": 99,
-     "price": 193000,
-     "img": "sel-pool",
-     "sheet": "kp/sel-p37.jpg",
-     "ext": 35
-    },
-    {
-     "no": "B-38",
-     "name": "Лофт-триплекс 3+1 с садом на крыше",
-     "cat": "3",
-     "block": "B",
-     "floor": "1 этаж + мезонин + крыша",
-     "int": 125,
-     "total": 225,
-     "price": 383000,
-     "img": "sel-hero",
-     "sheet": "kp/sel-p42.jpg",
-     "ext": 20,
-     "roof": 66
-    },
-    {
-     "no": "B-39",
-     "name": "Лофт-триплекс 3+1 с садом на крыше",
-     "cat": "3",
-     "block": "B",
-     "floor": "1 этаж + мезонин + крыша",
-     "int": 125,
-     "total": 225,
-     "price": 380000,
-     "img": "sel-hero",
-     "sheet": "kp/sel-p42.jpg",
-     "ext": 20,
-     "roof": 66
-    },
-    {
-     "no": "B-42",
-     "name": "Лофт Premium 2+1 с большой крышей",
-     "cat": "2",
-     "block": "B",
-     "floor": "1 этаж + мезонин + крыша",
-     "int": 132,
-     "total": 197,
-     "price": 345000,
-     "img": "sel-roof",
-     "sheet": "kp/sel-p41.jpg",
-     "roof": 65
-    },
-    {
-     "no": "B-43",
-     "name": "Лофт-триплекс 1+1 с садом на крыше",
-     "cat": "1",
-     "block": "B",
-     "floor": "1 этаж + мезонин + крыша",
-     "int": 68,
-     "total": 101,
-     "price": 248000,
-     "img": "sel-loft",
-     "sheet": "kp/sel-p39.jpg",
-     "roof": 30
-    },
-    {
-     "no": "B-44",
-     "name": "Лофт-триплекс 1+1 с садом на крыше",
-     "cat": "1",
-     "block": "B",
-     "floor": "1 этаж + мезонин + крыша",
-     "int": 68,
-     "total": 101,
-     "price": 252000,
-     "img": "sel-loft",
-     "sheet": "kp/sel-p39.jpg",
-     "roof": 30
-    },
-    {
-     "no": "B-45",
-     "name": "Лофт-триплекс 2+1 с садом на крыше",
-     "cat": "2",
-     "block": "B",
-     "floor": "1 этаж + мезонин + крыша",
-     "int": 106,
-     "total": 163,
-     "price": 323000,
-     "img": "sel-roof2",
-     "sheet": "kp/sel-p40.jpg",
-     "ext": 8,
-     "roof": 42
-    },
-    {
-     "no": "B-47",
-     "name": "Лофт-триплекс 2+1 с садом на крыше",
-     "cat": "2",
-     "block": "B",
-     "floor": "1 этаж + мезонин + крыша",
-     "int": 106,
-     "total": 163,
-     "price": 317000,
-     "img": "sel-roof2",
-     "sheet": "kp/sel-p40.jpg",
-     "ext": 8,
-     "roof": 42
-    }
-   ]
+    units:[{"id":"A-01","label":"A-01","blk":"A","t":"g11","rooms":"1+1","floor":"Цоколь, сад у бассейна","gross":99,"net":58,"st":"a","price":193000,"upd":"2026-11-14","ter":35},
+    {"id":"A-02","label":"A-02","blk":"A","t":"g11","rooms":"1+1","floor":"Цоколь, сад у бассейна","gross":99,"net":58,"st":"a","price":190000,"upd":"2026-11-14","ter":35},
+    {"id":"A-03","label":"A-03","blk":"A","t":"g11","rooms":"1+1","floor":"Цоколь, сад у бассейна","gross":99,"net":58,"st":"r","price":190000,"upd":"2026-11-14","ter":35},
+    {"id":"A-04","label":"A-04","blk":"A","t":"g11","rooms":"1+1","floor":"Цоколь, сад у бассейна","gross":99,"net":58,"st":"a","price":193000,"upd":"2026-11-14","ter":35},
+    {"id":"A-05","label":"A-05","blk":"A","t":"st","rooms":"Студия","floor":"Цоколь, сад у бассейна","gross":57,"net":36,"st":"s","price":135000,"upd":"2026-11-14","ter":18},
+    {"id":"A-06","label":"A-06","blk":"A","t":"st","rooms":"Студия","floor":"Цоколь, сад у бассейна","gross":57,"net":36,"st":"a","price":129000,"upd":"2026-11-14","ter":18},
+    {"id":"A-07","label":"A-07","blk":"A","t":"st","rooms":"Студия","floor":"Цоколь, сад у бассейна","gross":57,"net":36,"st":"s","price":135000,"upd":"2026-11-14","ter":18},
+    {"id":"A-08","label":"A-08","blk":"A","t":"st","rooms":"Студия","floor":"Цоколь, сад у бассейна","gross":57,"net":36,"st":"s","price":135000,"upd":"2026-11-14","ter":18},
+    {"id":"A-09","label":"A-09","blk":"A","t":"st","rooms":"Студия","floor":"Цоколь, сад у бассейна","gross":57,"net":36,"st":"a","price":129000,"upd":"2026-11-14","ter":18},
+    {"id":"A-10","label":"A-10","blk":"A","t":"st","rooms":"Студия","floor":"Цоколь, сад у бассейна","gross":57,"net":36,"st":"a","price":135000,"upd":"2026-11-14","ter":18},
+    {"id":"A-11","label":"A-11","blk":"A","t":"g21","rooms":"2+1","floor":"Цоколь, сад у бассейна","gross":110,"net":73,"st":"a","price":233000,"upd":"2026-11-14","ter":25},
+    {"id":"A-12","label":"A-12","blk":"A","t":"g21","rooms":"2+1","floor":"Цоколь, сад у бассейна","gross":110,"net":73,"st":"s","price":230000,"upd":"2026-11-14","ter":25},
+    {"id":"A-13","label":"A-13","blk":"A","t":"g21","rooms":"2+1","floor":"Цоколь, сад у бассейна","gross":110,"net":73,"st":"s","price":230000,"upd":"2026-11-14","ter":25},
+    {"id":"A-14","label":"A-14","blk":"A","t":"l21","rooms":"2+1","floor":"Лофт: этаж, мезонин и крыша","gross":163,"net":106,"st":"a","price":325000,"upd":"2026-11-14","ter":8,"roof":42},
+    {"id":"A-15","label":"A-15","blk":"A","t":"l21","rooms":"2+1","floor":"Лофт: этаж, мезонин и крыша","gross":163,"net":106,"st":"a","price":320000,"upd":"2026-11-14","ter":8,"roof":42},
+    {"id":"A-16","label":"A-16","blk":"A","t":"l21","rooms":"2+1","floor":"Лофт: этаж, мезонин и крыша","gross":163,"net":106,"st":"a","price":320000,"upd":"2026-11-14","ter":8,"roof":42},
+    {"id":"A-17","label":"A-17","blk":"A","t":"l21","rooms":"2+1","floor":"Лофт: этаж, мезонин и крыша","gross":163,"net":106,"st":"a","price":322000,"upd":"2026-11-14","ter":8,"roof":42},
+    {"id":"A-18","label":"A-18","blk":"A","t":"l11","rooms":"1+1","floor":"Лофт: этаж, мезонин и крыша","gross":101,"net":68,"st":"a","price":252000,"upd":"2026-11-14","roof":30},
+    {"id":"A-19","label":"A-19","blk":"A","t":"l11","rooms":"1+1","floor":"Лофт: этаж, мезонин и крыша","gross":101,"net":68,"st":"r","price":249000,"upd":"2026-11-14","roof":30},
+    {"id":"A-20","label":"A-20","blk":"A","t":"lp21","rooms":"2+1","floor":"Лофт: этаж, мезонин и крыша","gross":197,"net":132,"st":"a","price":340000,"upd":"2026-11-14","roof":65},
+    {"id":"A-21","label":"A-21","blk":"A","t":"lp21","rooms":"2+1","floor":"Лофт: этаж, мезонин и крыша","gross":197,"net":132,"st":"a","price":345000,"upd":"2026-11-14","roof":65},
+    {"id":"A-22","label":"A-22","blk":"A","t":"l31","rooms":"3+1","floor":"Лофт: этаж, мезонин и крыша","gross":225,"net":125,"st":"a","price":380000,"upd":"2026-11-14","ter":20,"roof":66},
+    {"id":"A-23","label":"A-23","blk":"A","t":"l31","rooms":"3+1","floor":"Лофт: этаж, мезонин и крыша","gross":225,"net":125,"st":"a","price":375000,"upd":"2026-11-14","ter":20,"roof":66},
+    {"id":"A-24","label":"A-24","blk":"A","t":"l31","rooms":"3+1","floor":"Лофт: этаж, мезонин и крыша","gross":225,"net":125,"st":"r","price":385000,"upd":"2026-11-14","ter":20,"roof":66},
+    {"id":"B-25","label":"B-25","blk":"B","t":"g21","rooms":"2+1","floor":"Цоколь, сад у бассейна","gross":110,"net":73,"st":"s","price":230000,"upd":"2026-11-14","ter":25},
+    {"id":"B-26","label":"B-26","blk":"B","t":"g21","rooms":"2+1","floor":"Цоколь, сад у бассейна","gross":110,"net":73,"st":"s","price":230000,"upd":"2026-11-14","ter":25},
+    {"id":"B-27","label":"B-27","blk":"B","t":"g21","rooms":"2+1","floor":"Цоколь, сад у бассейна","gross":110,"net":73,"st":"s","price":230000,"upd":"2026-11-14","ter":25},
+    {"id":"B-28","label":"B-28","blk":"B","t":"st","rooms":"Студия","floor":"Цоколь, сад у бассейна","gross":57,"net":36,"st":"s","price":135000,"upd":"2026-11-14","ter":18},
+    {"id":"B-29","label":"B-29","blk":"B","t":"st","rooms":"Студия","floor":"Цоколь, сад у бассейна","gross":57,"net":36,"st":"a","price":134000,"upd":"2026-11-14","ter":18},
+    {"id":"B-30","label":"B-30","blk":"B","t":"st","rooms":"Студия","floor":"Цоколь, сад у бассейна","gross":57,"net":36,"st":"r","price":135000,"upd":"2026-11-14","ter":18},
+    {"id":"B-31","label":"B-31","blk":"B","t":"st","rooms":"Студия","floor":"Цоколь, сад у бассейна","gross":57,"net":36,"st":"a","price":135000,"upd":"2026-11-14","ter":18},
+    {"id":"B-32","label":"B-32","blk":"B","t":"st","rooms":"Студия","floor":"Цоколь, сад у бассейна","gross":57,"net":36,"st":"a","price":134000,"upd":"2026-11-14","ter":18},
+    {"id":"B-33","label":"B-33","blk":"B","t":"st","rooms":"Студия","floor":"Цоколь, сад у бассейна","gross":57,"net":36,"st":"s","price":135000,"upd":"2026-11-14","ter":18},
+    {"id":"B-34","label":"B-34","blk":"B","t":"g11","rooms":"1+1","floor":"Цоколь, сад у бассейна","gross":99,"net":58,"st":"a","price":190000,"upd":"2026-11-14","ter":35},
+    {"id":"B-35","label":"B-35","blk":"B","t":"g11","rooms":"1+1","floor":"Цоколь, сад у бассейна","gross":99,"net":58,"st":"a","price":190000,"upd":"2026-11-14","ter":35},
+    {"id":"B-36","label":"B-36","blk":"B","t":"g11","rooms":"1+1","floor":"Цоколь, сад у бассейна","gross":99,"net":58,"st":"s","price":190000,"upd":"2026-11-14","ter":35},
+    {"id":"B-37","label":"B-37","blk":"B","t":"g11","rooms":"1+1","floor":"Цоколь, сад у бассейна","gross":99,"net":58,"st":"a","price":193000,"upd":"2026-11-14","ter":35},
+    {"id":"B-38","label":"B-38","blk":"B","t":"l31","rooms":"3+1","floor":"Лофт: этаж, мезонин и крыша","gross":225,"net":125,"st":"a","price":383000,"upd":"2026-11-14","ter":20,"roof":66},
+    {"id":"B-39","label":"B-39","blk":"B","t":"l31","rooms":"3+1","floor":"Лофт: этаж, мезонин и крыша","gross":225,"net":125,"st":"a","price":380000,"upd":"2026-11-14","ter":20,"roof":66},
+    {"id":"B-40","label":"B-40","blk":"B","t":"l31","rooms":"3+1","floor":"Лофт: этаж, мезонин и крыша","gross":225,"net":125,"st":"s","price":380000,"upd":"2026-11-14","ter":20,"roof":66},
+    {"id":"B-41","label":"B-41","blk":"B","t":"lp21","rooms":"2+1","floor":"Лофт: этаж, мезонин и крыша","gross":197,"net":132,"st":"s","price":345000,"upd":"2026-11-14","roof":65},
+    {"id":"B-42","label":"B-42","blk":"B","t":"lp21","rooms":"2+1","floor":"Лофт: этаж, мезонин и крыша","gross":197,"net":132,"st":"a","price":345000,"upd":"2026-11-14","roof":65},
+    {"id":"B-43","label":"B-43","blk":"B","t":"l11","rooms":"1+1","floor":"Лофт: этаж, мезонин и крыша","gross":101,"net":68,"st":"a","price":248000,"upd":"2026-11-14","roof":30},
+    {"id":"B-44","label":"B-44","blk":"B","t":"l11","rooms":"1+1","floor":"Лофт: этаж, мезонин и крыша","gross":101,"net":68,"st":"a","price":252000,"upd":"2026-11-14","roof":30},
+    {"id":"B-45","label":"B-45","blk":"B","t":"l21","rooms":"2+1","floor":"Лофт: этаж, мезонин и крыша","gross":163,"net":106,"st":"a","price":323000,"upd":"2026-11-14","ter":8,"roof":42},
+    {"id":"B-46","label":"B-46","blk":"B","t":"l21","rooms":"2+1","floor":"Лофт: этаж, мезонин и крыша","gross":163,"net":106,"st":"s","price":320000,"upd":"2026-11-14","ter":8,"roof":42},
+    {"id":"B-47","label":"B-47","blk":"B","t":"l21","rooms":"2+1","floor":"Лофт: этаж, мезонин и крыша","gross":163,"net":106,"st":"a","price":317000,"upd":"2026-11-14","ter":8,"roof":42},
+    {"id":"B-48","label":"B-48","blk":"B","t":"l21","rooms":"2+1","floor":"Лофт: этаж, мезонин и крыша","gross":163,"net":106,"st":"r","price":323000,"upd":"2026-11-14","ter":8,"roof":42}]
   },
   {
-   "id": "richmond",
-   "name": "Richmond Park",
-   "short": "Richmond Park",
-   "place": "Йени Богазичи, Фамагуста",
-   "tag": "Бутик-коллекция вилл с бассейнами, готовых к заселению",
-   "hero": "rp-pool",
-   "thumb": "rp-hero",
-   "status": "Готово к заселению",
-   "about": "Richmond Park — бутик-коллекция из 10 отдельно стоящих вилл в средиземноморском стиле и одного блока из 6 квартир в Йени Богазичи. Виллы спланированы так, что ни одна не смотрит на соседа. До песчаных пляжей Йени Богазичи около километра, до древнего Саламиса 3 минуты, до Фамагусты 5 минут. Каждая вилла с собственным бассейном, садом и летней кухней.",
-   "facts": [
-    [
-     "3 виллы",
-     "свободно сейчас · 1 в резерве"
+    id:'rp', name:'Richmond Park', sub:'Виллы с бассейнами', place:'Йени Богазичи, Фамагуста', short:'Richmond Park',
+    status:'Готово к заселению', keys:'', priceDate:'13.08.2026', plans:['r1', 'r2', 'own'],
+    hero:'rp-pool', logo:'', resale:true,
+    lead:'Бутик-коллекция из 10 отдельных вилл в средиземноморском стиле: у каждой свой бассейн, сад и летняя кухня. Проект построен, ключи сразу.',
+    about:[
+      'Richmond Park — 10 отдельно стоящих вилл и один блок из 6 квартир в Йени Богазичи. Виллы спланированы так, что ни одна не смотрит на соседа.',
+      'Дуплексы 3+1 и 4+1 и бунгало 3+1 с высокими потолками на участках 300–408 м². У каждой виллы бассейн, сад, летняя кухня, барбекю и парковка под перголой.',
+      'До песчаных пляжей Йени Богазичи около километра, до Саламиса 3 минуты, до Фамагусты 5 минут. Гарантия застройщика 5 лет.'
     ],
-    [
-     "Ключи сразу",
-     "проект построен"
+    facts:[['10','отдельных вилл'],['Ключи сразу','проект построен'],['10%','скидка по плану 1'],['6% × 2 года','гарантия аренды при 100% оплате']],
+    amen:['Собственный бассейн 7×3 или 8×4 м','Сад и ландшафтный дизайн','Летняя кухня и барбекю','Камин в саду','Парковка под перголой','Кухня с островом','VRF-кондиционирование','Гарантия 5 лет'],
+    inv:[['Ключи сразу','можно сдавать в аренду с первого месяца'],['Скидка 10%','по плану 70% + 12 месяцев'],['Гарантия аренды 6%','на 2 года при 100% оплате'],['Приватность','виллы не смотрят друг на друга']],
+    loc:[['АЗС, магазины, рестораны', 2], ['Пляжи Йени Богазичи', 2], ['Колледж и школы', 3], ['Античный город Саламис', 3], ['Центр Фамагусты', 5], ['Аэропорт Эрджан', 40]],
+    gallery:['rp-pool','rp-hero','rp-reflect','rp-sunset','rp-aerial','rp-aerial2','rp-dining','rp-living','rp-bed','rp-bung','rp-path','rp-night','rp-site'],
+    masterplan:'rp-site', mapNote:'Участок комплекса.',
+    folder:'https://drive.google.com/drive/folders/1E5qM5w6_LdycVyHRUYenqMWOkkH4Qpfk',
+    docs:[['Брошюра (RU)','https://drive.google.com/file/d/1cGp88Tx-wVJydoZ2CnjwkR-GTVV5BPpH/view'],['Брошюра (EN)','https://drive.google.com/file/d/1MFRdgIQ89RIkF86vh3m5ckwlqteGSwto/view'],['Прайс-лист','https://drive.google.com/file/d/1SQ0mzh3NcDGtBLMG4EbVvWJ9dH-Ogb5m/view'],['Планы оплаты','https://drive.google.com/file/d/1cAgKTCD2k_RERj2ATDXrWwV4JjmNtL61/view'],['Генплан','https://drive.google.com/file/d/118Pa3ICP9c4reeKyYE3PZOFAxoWmvfdO/view'],['Планировки 2D и 3D','https://drive.google.com/drive/folders/1i5QWPUGats-Z-DmUiuYd4Nc7DwZuwyWo'],['Реальные фото','https://drive.google.com/drive/folders/1E5qM5w6_LdycVyHRUYenqMWOkkH4Qpfk'],['Видео','https://drive.google.com/drive/folders/1ziETa_DMaUCx4gP_AaAgqanVSi8k6rP1'],['Видео локации','https://drive.google.com/file/d/14FiUraAvO1zhFev9cyHOCpi1E0RqXJyK/view']],
+    types:[
+      {id:'a', name:'Вилла 4+1 Type A', cat:'Дуплекс 4+1 с бассейном', blocks:'Виллы 3, 5, 6',
+       desc:'Отдельная вилла-дуплекс 4+1: 293 м², из них 240 м² закрытых, частично крытый балкон 34 м², участок около 400 м², свой бассейн 8×4 м.',
+       feat:['293 м² общая','Участок около 400 м²','Свой бассейн','Парковка под перголой'],
+       ext:['rp-pool','rp-reflect','rp-sunset'], int:['rp-living','rp-kitchen','rp-bed','rp-dining'], plans:[['img/kp/rp-p31.jpg','Type A, первый этаж'],['img/kp/rp-p32.jpg','Type A, второй этаж']]},
+      {id:'b', name:'Бунгало 3+1 Type B', cat:'Одноэтажная вилла 3+1 с бассейном', blocks:'Виллы 4, 7, 8',
+       desc:'Одноэтажная вилла 3+1 с высокими потолками: 200 м², из них 165 м² закрытых, балкон 15 м², участок около 400 м², свой бассейн.',
+       feat:['200 м² общая','Высокие потолки','Участок около 400 м²','Свой бассейн'],
+       ext:['rp-bung','rp-path','rp-night'], int:['rp-living2','rp-kitchen','rp-bed'], plans:[['img/kp/rp-p42.jpg','Type B, планировка']]},
+      {id:'c', name:'Вилла 3+1 Type C', cat:'Дуплекс 3+1 с бассейном', blocks:'Виллы 1, 2, 9, 10',
+       desc:'Отдельная вилла-дуплекс 3+1: 216–220 м², частично крытый балкон 14 м², участок 300 м², свой бассейн 7×3 м.',
+       feat:['219 м² общая','Участок 300 м²','Свой бассейн','Летняя кухня'],
+       ext:['rp-hero','rp-villa','rp-aerial'], int:['rp-living','rp-dining','rp-bed'], plans:[['img/kp/rp-p56.jpg','Type C, первый этаж'],['img/kp/rp-p57.jpg','Type C, второй этаж']]}
     ],
-    [
-     "10%",
-     "скидка по плану 1"
-    ],
-    [
-     "2 года",
-     "гарантия аренды 6% при 100% оплате"
-    ]
-   ],
-   "keys": "",
-   "vat": 5,
-   "plans": [
-    {
-     "n": "План 1",
-     "t": "70% сразу, 30% за 12 месяцев · скидка 10%",
-     "disc": 10,
-     "rent": null,
-     "st": [
-      [
-       "Депозит",
-       5,
-       "now"
-      ],
-      [
-       "Первый взнос",
-       65,
-       "m",
-       1
-      ],
-      [
-       "Ежемесячные взносы",
-       30,
-       "monthly",
-       12
-      ]
-     ]
-    },
-    {
-     "n": "План 2",
-     "t": "100% оплата · гарантия аренды 6% на 2 года",
-     "disc": 0,
-     "rent": [
-      6,
-      2
-     ],
-     "st": [
-      [
-       "Полная оплата",
-       100,
-       "now"
-      ]
-     ]
-    }
-   ],
-   "plan": {
-    "dep": 70,
-    "months": 12,
-    "fee": 0,
-    "text": "План 1: 5% депозит и 65% первый взнос · 30% в течение 12 месяцев · НДС 5% · скидка 10%. План 2: 100% оплата сразу, НДС 5%, гарантия аренды 6% в год на 2 года."
-   },
-   "amenities": [
-    {
-     "g": "Своя территория",
-     "img": "rp-pool",
-     "l": [
-      "Собственный бассейн 7×3 или 8×4 м",
-      "Сад и ландшафтный дизайн",
-      "Парковка под перголой"
-     ]
-    },
-    {
-     "g": "Летняя жизнь",
-     "img": "rp-dining",
-     "l": [
-      "Летняя кухня и барбекю",
-      "Камин в саду",
-      "Террасы на двух этажах"
-     ]
-    },
-    {
-     "g": "Отделка",
-     "img": "rp-living",
-     "l": [
-      "Кухня с островом",
-      "Гардеробная и мастер-спальня с ванной",
-      "VRF-кондиционирование",
-      "Двойные энергосберегающие окна"
-     ]
-    },
-    {
-     "g": "Природа и тишина",
-     "img": "rp-aerial2",
-     "l": [
-      "Район в духе Cittaslow",
-      "Песчаные пляжи Йени Богазичи",
-      "Гарантия 5 лет"
-     ]
-    }
-   ],
-   "location": [
-    [
-     "АЗС, магазины, рестораны",
-     2
-    ],
-    [
-     "Пляжи Йени Богазичи",
-     2
-    ],
-    [
-     "Колледж и школы",
-     3
-    ],
-    [
-     "Античный город Саламис",
-     3
-    ],
-    [
-     "Центр Фамагусты",
-     5
-    ],
-    [
-     "Аэропорт Эрджан",
-     40
-    ]
-   ],
-   "locpic": "rp-site",
-   "costs": [
-    [
-     "НДС при покупке",
-     "5%"
-    ],
-    [
-     "Гарантия от застройщика",
-     "5 лет"
-    ]
-   ],
-   "gallery": [
-    "rp-pool",
-    "rp-hero",
-    "rp-reflect",
-    "rp-sunset",
-    "rp-aerial",
-    "rp-aerial2",
-    "rp-dining",
-    "rp-living",
-    "rp-bed",
-    "rp-bung",
-    "rp-path",
-    "rp-night",
-    "rp-site"
-   ],
-   "docs": [
-    [
-     "Брошюра (RU)",
-     "https://drive.google.com/file/d/1cGp88Tx-wVJydoZ2CnjwkR-GTVV5BPpH/view"
-    ],
-    [
-     "Брошюра (EN)",
-     "https://drive.google.com/file/d/1MFRdgIQ89RIkF86vh3m5ckwlqteGSwto/view"
-    ],
-    [
-     "Прайс-лист 13.08.2026",
-     "https://drive.google.com/file/d/1SQ0mzh3NcDGtBLMG4EbVvWJ9dH-Ogb5m/view"
-    ],
-    [
-     "Планы оплаты",
-     "https://drive.google.com/file/d/1cAgKTCD2k_RERj2ATDXrWwV4JjmNtL61/view"
-    ],
-    [
-     "Генплан",
-     "https://drive.google.com/file/d/118Pa3ICP9c4reeKyYE3PZOFAxoWmvfdO/view"
-    ],
-    [
-     "Планировки 2D и 3D",
-     "https://drive.google.com/drive/folders/1i5QWPUGats-Z-DmUiuYd4Nc7DwZuwyWo"
-    ],
-    [
-     "Реальные фото",
-     "https://drive.google.com/drive/folders/1E5qM5w6_LdycVyHRUYenqMWOkkH4Qpfk"
-    ],
-    [
-     "Видео",
-     "https://drive.google.com/drive/folders/1ziETa_DMaUCx4gP_AaAgqanVSi8k6rP1"
-    ],
-    [
-     "Видео локации",
-     "https://drive.google.com/file/d/14FiUraAvO1zhFev9cyHOCpi1E0RqXJyK/view"
-    ]
-   ],
-   "priceDate": "2026-08-13",
-   "units": [
-    {
-     "no": "V1",
-     "name": "Вилла 3+1 Type C, дуплекс с бассейном",
-     "cat": "villa",
-     "block": "",
-     "floor": "",
-     "total": 219,
-     "ext": 30.02,
-     "plot": 300,
-     "price": 610000,
-     "img": "rp-villa",
-     "sheet": "kp/rp-p56.jpg"
-    },
-    {
-     "no": "V3",
-     "name": "Вилла 4+1 Type A, дуплекс с бассейном",
-     "cat": "villa",
-     "block": "",
-     "floor": "",
-     "total": 293,
-     "ext": 49.84,
-     "plot": 400,
-     "price": 710000,
-     "img": "rp-pool",
-     "sheet": "kp/rp-p31.jpg"
-    },
-    {
-     "no": "V7",
-     "name": "Бунгало 3+1 Type B с высокими потолками",
-     "cat": "villa",
-     "block": "",
-     "floor": "",
-     "total": 200,
-     "ext": 15.2,
-     "plot": 407,
-     "price": 625000,
-     "img": "rp-bung",
-     "sheet": "kp/rp-p42.jpg"
-    }
-   ]
+    units:[{"id":"V1","label":"V1","t":"c","rooms":"3+1","floor":"Отдельный дом, участок 300 м²","gross":219,"ter":30.02,"plot":300,"st":"a","upd":"2026-08-13","price":610000},
+    {"id":"V2","label":"V2","t":"c","rooms":"3+1","floor":"Отдельный дом, участок 300 м²","gross":219,"ter":30.02,"plot":300,"st":"s","upd":"2026-08-13"},
+    {"id":"V3","label":"V3","t":"a","rooms":"4+1","floor":"Отдельный дом, участок 400 м²","gross":293,"ter":49.84,"plot":400,"st":"a","upd":"2026-08-13","price":710000},
+    {"id":"V4","label":"V4","t":"b","rooms":"3+1","floor":"Отдельный дом, участок 408 м²","gross":200,"ter":15.2,"plot":408,"st":"s","upd":"2026-08-13"},
+    {"id":"V5","label":"V5","t":"a","rooms":"4+1","floor":"Отдельный дом, участок 403 м²","gross":293,"ter":49.84,"plot":403,"st":"s","upd":"2026-08-13"},
+    {"id":"V6","label":"V6","t":"a","rooms":"4+1","floor":"Отдельный дом, участок 402 м²","gross":293,"ter":49.84,"plot":402,"st":"s","upd":"2026-08-13"},
+    {"id":"V7","label":"V7","t":"b","rooms":"3+1","floor":"Отдельный дом, участок 407 м²","gross":200,"ter":15.2,"plot":407,"st":"a","upd":"2026-08-13","price":625000},
+    {"id":"V8","label":"V8","t":"b","rooms":"3+1","floor":"Отдельный дом, участок 400 м²","gross":200,"ter":15.2,"plot":400,"st":"s","upd":"2026-08-13"},
+    {"id":"V9","label":"V9","t":"c","rooms":"3+1","floor":"Отдельный дом, участок 300 м²","gross":219,"ter":30.02,"plot":300,"st":"s","upd":"2026-08-13"},
+    {"id":"V10","label":"V10","t":"c","rooms":"3+1","floor":"Отдельный дом, участок 300 м²","gross":219,"ter":30.02,"plot":300,"st":"r","upd":"2026-08-13"}]
   },
   {
-   "id": "golden",
-   "name": "Golden Life Residence",
-   "short": "Golden Life",
-   "place": "Центр Фамагусты",
-   "tag": "Бутик-дом с мраморной отделкой в центре города",
-   "hero": "gl-ext",
-   "thumb": "gl-street",
-   "status": "Сдан в декабре 2020",
-   "about": "Golden Life Residence — бутик-дом Dashad Group в центре Фамагусты, сданный в конце 2020 года. 12 квартир 2+1 около 95 м² и 2 пентхауса, всего по три квартиры на этаже. Натуральный мрамор в квартирах и лобби, панорамные окна, композитный фасад, лифт KONE, своё парковочное место у каждой квартиры. Высокий спрос на аренду благодаря университетам рядом.",
-   "facts": [
-    [
-     "14 квартир",
-     "12 × 2+1 и 2 пентхауса"
+    id:'gl', name:'Golden Life Residence', sub:'Бутик-дом в центре Фамагусты', place:'Центр Фамагусты', short:'Golden Life',
+    status:'Сдан в декабре 2020', keys:'', priceDate:'', plans:['cash', 'own'],
+    hero:'gl-ext', logo:'', resale:true,
+    lead:'Сданный бутик-дом с мраморной отделкой: 12 квартир 2+1 и 2 пентхауса, по три квартиры на этаже. Рядом университеты, спрос на аренду круглый год.',
+    about:[
+      'Golden Life Residence — бутик-дом Dashad Group в центре Фамагусты, сданный в конце 2020 года. 12 квартир 2+1 около 95 м² и 2 пентхауса, всего по три квартиры на этаже.',
+      'Натуральный мрамор в квартирах и лобби, панорамные окна, композитный фасад, лифт KONE и своё парковочное место у каждой квартиры.',
+      'Наличие и цену уточняйте в отделе продаж Dashad Group и впишите цену в калькулятор вручную.'
     ],
-    [
-     "95 м²",
-     "площадь квартир 2+1"
+    facts:[['14','квартир: 12 × 2+1 и 2 пентхауса'],['95 м²','квартира 2+1'],['3 на этаже','тишина и приватность'],['5 минут','пешком до университетов']],
+    amen:['Лобби из мрамора','Лифт KONE','Резервный генератор','Натуральный мрамор в квартирах','Окна в пол','Автоматические ворота','Своё парковочное место','Видеонаблюдение'],
+    inv:[['Готовое жильё','можно заселяться и сдавать сразу'],['Университеты рядом','стабильный спрос на аренду'],['Центр города','магазины, больница и кафе в 2–4 минутах']],
+    loc:[['Супермаркеты и магазины', 2], ['Больница, школа, детсад', 3], ['Кафе и рестораны', 4], ['Университеты', 5], ['Аэропорт Эрджан', 45]],
+    gallery:['gl-ext','gl-aerial','gl-street','gl-entry','gl-lobby','gl-marble','gl-living','gl-living2','gl-terrace','gl-lift'],
+    folder:'https://drive.google.com/drive/folders/1-8Bdknv8jqeSCSN9E-hmHliRlZZqc1OC',
+    docs:[['Реальные фото','https://drive.google.com/drive/folders/1-8Bdknv8jqeSCSN9E-hmHliRlZZqc1OC'],['Шоу-квартира','https://drive.google.com/drive/folders/1-G-oeQLqaJUtQMHLRcHB3qxQTKVYN8_4'],['Видео фасада','https://drive.google.com/file/d/1iCSfkxdEyjm6Q51udI7TCV4DUXPyybXB/view'],['Видео квартиры 2+1','https://drive.google.com/file/d/1uK_b9YXHQgytbgQHnGbrw-SX-tHw2pCp/view'],['Видео пентхауса','https://drive.google.com/file/d/1IlxZCQYc8fNniRBPIhU9sGrMGkV3eWMX/view'],['Страница проекта на dashad.co','https://dashad.co/ru/golden-life-severnyi-kipr/']],
+    types:[
+      {id:'a21', name:'Квартира 2+1', cat:'2+1 с мраморной отделкой', blocks:'Этажи 1–4',
+       desc:'Квартира 2+1 около 95 м² с натуральным мрамором, окнами в пол и своим парковочным местом.',
+       feat:['Около 95 м²','Две спальни','Мраморная отделка','Своё парковочное место'],
+       ext:['gl-ext','gl-street','gl-entry'], int:[], real:['gl-living','gl-living2','gl-marble','gl-lobby'], realNote:'Квартира и лобби сегодня', plans:[]},
+      {id:'ph', name:'Пентхаус', cat:'Пентхаус с террасой', blocks:'Последний этаж',
+       desc:'Пентхаус на последнем этаже с большой террасой. Площадь и цену уточняйте в отделе продаж.',
+       feat:['Терраса','Последний этаж','Мраморная отделка'],
+       ext:['gl-ext','gl-aerial','gl-street'], int:[], real:['gl-terrace','gl-living2','gl-marble'], realNote:'Пентхаус сегодня', plans:[]}
     ],
-    [
-     "3 на этаже",
-     "тишина и приватность"
-    ],
-    [
-     "5 минут",
-     "пешком до университетов"
-    ]
-   ],
-   "keys": "",
-   "vat": 0,
-   "plans": [
-    {
-     "n": "Условия",
-     "t": "Цена и график по запросу в отделе продаж",
-     "disc": 0,
-     "rent": null,
-     "st": [
-      [
-       "Оплата по договорённости",
-       100,
-       "now"
-      ]
-     ]
-    }
-   ],
-   "plan": {
-    "dep": 100,
-    "months": 0,
-    "fee": 0,
-    "text": "Проект сдан. Наличие квартир и цену уточняйте в отделе продаж Dashad Group и впишите в КП вручную."
-   },
-   "amenities": [
-    {
-     "g": "Дом",
-     "img": "gl-lobby",
-     "l": [
-      "Лобби из мрамора book-match",
-      "Лифт KONE на 8 человек",
-      "Резервный генератор"
-     ]
-    },
-    {
-     "g": "Квартиры",
-     "img": "gl-marble",
-     "l": [
-      "Натуральный мрамор",
-      "Окна в пол с двойным стеклом",
-      "Немецкая кухня MDF",
-      "Сантехника E.C.A и Bocchi"
-     ]
-    },
-    {
-     "g": "Безопасность",
-     "img": "gl-entry",
-     "l": [
-      "Автоматические ворота",
-      "Своё парковочное место",
-      "Видеонаблюдение",
-      "Стальные входные двери"
-     ]
-    }
-   ],
-   "location": [
-    [
-     "Супермаркеты и магазины",
-     2
-    ],
-    [
-     "Больница, школа, детсад",
-     3
-    ],
-    [
-     "Кафе и рестораны",
-     4
-    ],
-    [
-     "Университеты",
-     5
-    ],
-    [
-     "Аэропорт Эрджан",
-     45
-    ]
-   ],
-   "locpic": "gl-aerial",
-   "costs": [],
-   "gallery": [
-    "gl-ext",
-    "gl-aerial",
-    "gl-street",
-    "gl-entry",
-    "gl-lobby",
-    "gl-marble",
-    "gl-living",
-    "gl-living2",
-    "gl-terrace",
-    "gl-lift"
-   ],
-   "docs": [
-    [
-     "Реальные фото",
-     "https://drive.google.com/drive/folders/1-8Bdknv8jqeSCSN9E-hmHliRlZZqc1OC"
-    ],
-    [
-     "Шоу-квартира",
-     "https://drive.google.com/drive/folders/1-G-oeQLqaJUtQMHLRcHB3qxQTKVYN8_4"
-    ],
-    [
-     "Видео фасада",
-     "https://drive.google.com/file/d/1iCSfkxdEyjm6Q51udI7TCV4DUXPyybXB/view"
-    ],
-    [
-     "Видео квартиры 2+1",
-     "https://drive.google.com/file/d/1uK_b9YXHQgytbgQHnGbrw-SX-tHw2pCp/view"
-    ],
-    [
-     "Видео пентхауса",
-     "https://drive.google.com/file/d/1IlxZCQYc8fNniRBPIhU9sGrMGkV3eWMX/view"
-    ],
-    [
-     "Страница проекта на dashad.co",
-     "https://dashad.co/ru/golden-life-severnyi-kipr/"
-    ]
-   ],
-   "priceDate": "",
-   "units": [
-    {
-     "no": "2+1",
-     "name": "Квартира 2+1 с мраморной отделкой",
-     "cat": "2",
-     "block": "",
-     "floor": "Наличие у отдела продаж",
-     "total": 95,
-     "price": null,
-     "img": "gl-living",
-     "req": true
-    },
-    {
-     "no": "PH",
-     "name": "Пентхаус с террасой",
-     "cat": "ph",
-     "block": "",
-     "floor": "Последний этаж",
-     "price": null,
-     "img": "gl-terrace",
-     "req": true
-    }
-   ]
+    units:[{"id":"GL-21","label":"2+1","t":"a21","rooms":"2+1","floor":"Этажи 1–4, наличие у отдела продаж","gross":95,"st":"a","upd":"2026-12-20"},
+    {"id":"GL-PH","label":"PH","t":"ph","rooms":"","floor":"Последний этаж, терраса","st":"a","upd":"2026-12-20"}]
   }
- ]
+  ]
 };
