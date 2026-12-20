@@ -474,8 +474,8 @@ function calcHtml(u){
     ${s.rent ? `<div class="kv"><span>Гарантия аренды ${s.rent.pct}% в год × ${s.rent.years} ${plural(s.rent.years, 'год', 'года', 'лет')}</span><b>≈ ${money(s.rent.year)} / год</b></div>` : ''}
     ${bar(s)}
   </div>
+  <details class="sched" open><summary>График платежей · ${s.rows.length} ${plural(s.rows.length, 'строка', 'строки', 'строк')}</summary>${schedTable(s)}</details>
   <div id="exu">${extrasHtml(s.net, u.pid, u.t)}</div>
-  <details class="sched"><summary>График платежей · ${s.rows.length} ${plural(s.rows.length, 'строка', 'строки', 'строк')}</summary>${schedTable(s)}</details>
   <div class="calc-a">${u.st === 'a' && (u.price || c.price) ? `<button class="btn gold wide" data-act="addcalc" data-key="${u.key}">${on ? ic('check') + 'Обновить в КП' : ic('plus') + 'Добавить в КП с этим планом'}</button>` : (u.st === 'a' ? '<div class="muted">Цену уточните в отделе продаж Dashad и впишите в поле «Цена по прайсу» — после этого юнит можно добавить в КП.</div>' : '<div class="muted">Юнит не в продаже</div>')}
   ${on ? `<a class="btn line wide" href="#/offer">Открыть конструктор КП ${ic('arrow')}</a>` : ''}</div>`;
 }
@@ -486,20 +486,29 @@ function bar(s){
 function schedTable(s){
   return `<table class="st"><thead><tr><th>Дата</th><th>Платёж</th><th>Сумма</th><th>Остаток</th></tr></thead><tbody>${s.rows.map(r => `<tr class="k-${r.k}"><td>${dmy(r.d)}</td><td>${esc(r.l)}</td><td>${money(r.a)}</td><td>${money(r.left)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">Итого</td><td>${money(s.total)}</td><td></td></tr></tfoot></table>`;
 }
+/* A new periodicity keeps the term in months, so the last payment stays put:
+   36 monthly payments become 12 quarterly ones (not 36 quarters), 5 quarterly after keys become 15 monthly. */
+function setEvery(P, e){
+  const o = Math.max(1, num(P.every) || 1); e = Math.max(1, e || 1);
+  if (num(P.after) > 0) {P.afterM = P.afterM || num(P.after) * o; P.after = Math.max(1, Math.round(P.afterM / e))}
+  if (num(P.n) > 0) {P.nM = P.nM || num(P.n) * o; P.n = Math.max(1, Math.round(P.nM / e))}
+  P.every = e;
+}
 function calcInput(e){
   const k = e.target.dataset.c; if (!k || !CALC) return;
   const v = e.target.value;
   if (k === 'unf') {const u = UK[CALC.key]; CALC.unf = v === '1'; CALC.price = CALC.unf ? u.unf : u.price}
   else if (k === 'price') CALC.price = num(v);
   else if (['keysDate', 'start'].includes(k)) CALC.plan[k] = v;
-  else CALC.plan[k] = num(v);
+  else if (k === 'every') setEvery(CALC.plan, num(v));
+  else {CALC.plan[k] = num(v); if (k === 'after') delete CALC.plan.afterM; if (k === 'n') delete CALC.plan.nM}
   if (k === 'down') {const b = $('#downv'); if (b) b.textContent = v + '%'}
   if (e.type === 'change' || k !== 'down') refreshCalc(e.target);
 }
 function refreshCalc(focusEl){
   const box = $('#calc'), u = CALC && UK[CALC.key]; if (!box || !u) return;
   const k = focusEl && focusEl.dataset.c, open = $('.sched', box) && $('.sched', box).open;
-  box.innerHTML = calcHtml(u); if (open) $('.sched', box).open = true;
+  box.innerHTML = calcHtml(u); if (open === false && $('.sched', box)) $('.sched', box).open = false;
   if (k) {const el = $('[data-c="' + k + '"]', box); if (el && el.type !== 'range' && el.tagName !== 'SELECT') {el.focus(); try {const l = el.value.length; el.setSelectionRange && el.type === 'text' && el.setSelectionRange(l, l)} catch (x) {}}}
   if (inOffer(CALC.key)) {const it = OFFER.items.find(i => i.key === CALC.key); it.price = CALC.price; it.unf = CALC.unf; it.plan = {...CALC.plan}; saveDraft()}
 }
