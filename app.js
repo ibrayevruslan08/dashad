@@ -127,7 +127,7 @@ function planSummary(s){
   if (!s.inst.length) return 'Полная оплата: ' + money(s.total);
   return 'Первый взнос ' + money(s.downTotal) + ' (' + Math.round(s.downTotal / s.total * 100) + '%' + (s.downN > 1 ? ', ' + s.downN + ' частями помесячно' : '') + '), затем ' + s.inst.length + ' ' + plural(s.inst.length, 'платёж', 'платежа', 'платежей') + ' ' + everyName(s.every) + '';
 }
-/* buyer's extra costs: computed from the unit price; title deed 3% for the buyer's first property in North Cyprus, 6% otherwise; lawyer from £2 000 */
+/* buyer's extra costs: computed from the unit price; title deed 4% for a foreign buyer's first property, 5.5% for a second (Land Registry rate until 05.01.2027); lawyer from £2 000 */
 const EXO = () => ({first:OFFER && OFFER.tfirst !== false, lawyer:OFFER && OFFER.lawyer != null && OFFER.lawyer !== '' ? num(OFFER.lawyer) : 2000});
 function extrasFor(pid, price, tid, opt){
   const o = opt || EXO();
@@ -140,11 +140,11 @@ const extrasTotal = ex => ex.reduce((a, e) => a + e.amt, 0);
 function extrasHtml(price, pid, tid, opts){
   const ex = extrasFor(pid, price, tid), tot = extrasTotal(ex), o = EXO();
   return `<section class="exbox${opts && opts.compact ? ' compact' : ''}"><div class="ex-h"><div><span class="eyebrow dk">Расходы покупателя сверх цены</span><h3>≈ ${money(tot)}</h3><small>${price ? 'Это ' + (tot / price * 100).toFixed(1).replace('.', ',') + '% от цены ' + money(price) : ''}</small></div>
-    <div class="ex-o"><div class="seg sm" data-ex="first"><button aria-pressed="${o.first}" data-v="1">Первая недвижимость в ТРСК · 3%</button><button aria-pressed="${!o.first}" data-v="0">Не первая · 6%</button></div>
+    <div class="ex-o"><div class="seg sm" data-ex="first"><button aria-pressed="${o.first}" data-v="1">Первая недвижимость в ТРСК · 4%</button><button aria-pressed="${!o.first}" data-v="0">Не первая · 5,5%</button></div>
     <label class="fl sm"><span>Юрист, £</span><input type="number" min="0" step="100" data-ex="lawyer" value="${o.lawyer}"></label></div></div>
   <div class="ex-rows">${ex.map(e => `<div class="ex-r"><div><b>${esc(e.n)}</b><small>${esc(e.when)}</small></div><em>${e.pct ? PC(e.pct) : 'от ' + money(2000)}</em><strong>${money(e.amt)}</strong></div>`).join('')}</div>
   <div class="ex-t"><span>Цена юнита + расходы</span><b>${money(price + tot)}</b></div>
-  <p class="muted">Ориентировочный расчёт от цены по договору. Переоформление титула: 3% при первой покупке недвижимости в Северном Кипре (льгота один раз), иначе 6%. Точные суммы подтверждает юрист покупателя.</p></section>`;
+  <p class="muted">Ориентировочный расчёт от цены по договору. Титул: ставка Тапу для иностранного покупателя 4% за первую недвижимость и 5,5% за вторую (сниженная ставка до 05.01.2027). Платится при переоформлении, по ставке на эту дату.</p></section>`;
 }
 
 /* ---------- auth & storage ---------- */
@@ -602,10 +602,10 @@ function kpExtras(o){
   const rows = o.items.map(it => {const u = UK[it.key], net = schedule(it.price, it.plan).net, ex = extrasFor(u.pid, net, u.t); return {u, net, ex, tot:extrasTotal(ex)}});
   const all = rows.reduce((a, r) => a + r.tot, 0), first = rows[0].ex;
   return `<section class="card"><section class="exbox"><div class="ex-h"><div><span class="eyebrow dk">Расходы покупателя сверх цены</span><h3>≈ ${money(all)}</h3><small>по всем объектам КП</small></div>
-    <div class="ex-o"><div class="seg sm" data-ex="first"><button aria-pressed="${EXO().first}" data-v="1">Первая недвижимость в ТРСК · 3%</button><button aria-pressed="${!EXO().first}" data-v="0">Не первая · 6%</button></div>
+    <div class="ex-o"><div class="seg sm" data-ex="first"><button aria-pressed="${EXO().first}" data-v="1">Первая недвижимость в ТРСК · 4%</button><button aria-pressed="${!EXO().first}" data-v="0">Не первая · 5,5%</button></div>
     <label class="fl sm"><span>Юрист за объект, £</span><input type="number" min="0" step="100" data-ex="lawyer" value="${EXO().lawyer}"></label></div></div>
     <div class="scroll"><table class="ut ex-tab"><thead><tr><th>Объект</th>${first.map(e => `<th class="r">${esc(e.n.replace(/\s*\(.*\)/, ''))}${e.pct ? ' ' + PC(e.pct) : ''}</th>`).join('')}<th class="r">Итого</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(uname(r.u))}</b><small>${money(r.net)}</small></td>${r.ex.map(e => `<td class="r nw">${money(e.amt)}</td>`).join('')}<td class="r nw"><b>${money(r.tot)}</b></td></tr>`).join('')}</tbody></table></div>
-    <p class="muted">Ориентировочный расчёт от цены по договору. Переоформление титула: 3% при первой покупке недвижимости в Северном Кипре (льгота один раз), иначе 6%. Точные суммы подтверждает юрист покупателя.</p></section></section>`;
+    <p class="muted">Ориентировочный расчёт от цены по договору. Титул: ставка Тапу для иностранного покупателя 4% за первую недвижимость и 5,5% за вторую (сниженная ставка до 05.01.2027). Платится при переоформлении, по ставке на эту дату.</p></section></section>`;
 }
 function kpItem(it, i){
   const u = UK[it.key]; if (!u) return '';
@@ -630,7 +630,7 @@ function docsView(){
   return head('Материалы застройщика', 'Прайс-листы, брошюры, рендеры, планировки и видео на Google Drive Dashad') + `<div class="docs">${D.projects.map(p => `<article class="card dc"><div class="dc-ph" style="background-image:url(${img(p.gallery[1] || p.hero, 1)})"></div><h3>${esc(p.name)}</h3><p>${esc(p.place)}${p.priceDate ? ' · прайс ' + esc(p.priceDate) : ''}</p>
   <div class="dc-l">${(p.docs || []).map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${ic(di(t))} ${esc(t)}</a>`).join('')}<a href="#/p/${p.id}">${ic('home')} Страница проекта</a><a href="#/units" data-act="flt" data-p="${p.id}">${ic('grid')} Свободные юниты</a></div></article>`).join('')}</div>
   <section class="card"><h3>Условия оплаты</h3><table class="ut"><thead><tr><th>Проект</th><th>План</th><th>Условия</th></tr></thead><tbody>${D.projects.flatMap(pj => plansOf(pj.id).map((p, i) => `<tr><td>${i ? '' : '<b>' + esc(pj.short) + '</b>'}</td><td><b>${esc(p.n)}</b></td><td>${esc(p.t)}</td></tr>`)).join('')}</tbody></table><p class="muted">Планы взяты из файлов «Планы оплаты» на Google Drive Dashad. По Golden Life Residence условия и цену уточняйте в отделе продаж.</p></section>
-  <section class="card"><h3>Дополнительные расходы покупателя</h3><table class="ut"><thead><tr><th>Платёж</th><th>Размер</th><th>Когда</th></tr></thead><tbody>${D.extras.map(e => `<tr><td>${esc(e.n)}${e.only ? ' <small>(' + e.only.map(x => PJ[x] ? PJ[x].name : x).join(', ') + ')</small>' : ''}</td><td>${e.id === 'title' ? '3% при первой покупке в ТРСК, иначе 6%' : e.pct ? String(e.pct).replace('.', ',') + '% от цены' : e.gbp ? 'от ' + money(e.gbp) : esc(e.text)}</td><td>${esc(e.when)}</td></tr>`).join('')}</tbody></table><p class="muted">НДС 5% указан в планах оплаты застройщика. Остальные суммы ориентировочные: уточняйте у юриста покупателя.</p></section>
+  <section class="card"><h3>Дополнительные расходы покупателя</h3><table class="ut"><thead><tr><th>Платёж</th><th>Размер</th><th>Когда</th></tr></thead><tbody>${D.extras.map(e => `<tr><td>${esc(e.n)}${e.only ? ' <small>(' + e.only.map(x => PJ[x] ? PJ[x].name : x).join(', ') + ')</small>' : ''}</td><td>${e.id === 'title' ? '4% за первую недвижимость, 5,5% за вторую' : e.pct ? String(e.pct).replace('.', ',') + '% от цены' : e.gbp ? 'от ' + money(e.gbp) : esc(e.text)}</td><td>${esc(e.when)}</td></tr>`).join('')}</tbody></table><p class="muted">Ориентировочный расчёт от цены по договору. Титул: ставка Тапу для иностранного покупателя 4% за первую недвижимость и 5,5% за вторую (сниженная ставка до 05.01.2027). Платится при переоформлении, по ставке на эту дату.</p></section>
   <section class="card"><h3>Отдел продаж Dashad</h3><div class="contacts">${D.company.phones.map(([p, l]) => `<a href="https://wa.me/${p.replace(/\D/g, '')}" target="_blank" rel="noopener">${ic('wa')} ${p} <small>${l}</small></a>`).join('')}${D.company.emails.map(e => `<a href="mailto:${e}">${ic('doc')} ${e}</a>`).join('')}<a href="${D.company.site}" target="_blank" rel="noopener">${ic('tour')} dashad.co</a></div></section>`;
 }
 function meView(){
@@ -846,7 +846,7 @@ window.addEventListener('hashchange', render);
 
 /* ---------- events ---------- */
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-act],[data-f] button'); if (!t) return;
+  const t = e.target.closest('[data-act],[data-f] button,[data-ex] button'); if (!t) return;
   if (t.closest('[data-ex="first"]') && t.dataset.v) {OFFER.tfirst = t.dataset.v === '1'; saveDraft(); const y = window.scrollY; render(); window.scrollTo(0, y); return}
   if (t.closest('[data-f]') && !t.dataset.act) {const f = t.closest('[data-f]').dataset.f; F[f] = t.dataset.v; if (f === 'p') {F.ph = 'all'; F.t = 'all'} SHOWN = 48; store.set('dg-filter', F); rerenderUnits(); return}
   const a = t.dataset.act;
