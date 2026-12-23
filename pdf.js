@@ -4,22 +4,25 @@ const W = 1240, HH = 1754, M = 90;
 const C = {teal:'#E8622A', tealD:'#222326', tealDD:'#18191B', aqua:'#F39A5B', mist:'#F6F3EF', line:'#E7E1DA', ink:'#222326', mut:'#6B6E75', wa:'#1FA855'};
 const SERIF = 'Archivo, "Arial Black", Arial, sans-serif', SANS = 'Montserrat, "Segoe UI", Arial, sans-serif';
 const IMG = {};
+let FX = null; /* currency of the KP (fx.js); null when the offer is in pounds */
 const load = src => IMG[src] || (IMG[src] = new Promise(res => {const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src}));
 let fontsReady = null;
 const fonts = () => fontsReady || (fontsReady = (async () => {
   if (!document.fonts || !document.fonts.load) return;
-  const probe = 'Аа Яя Жж £0';
+  const probe = 'Аа Яя Жж £€$₺₸0';
   try {await Promise.race([Promise.all(['800 40px Archivo', '700 40px Archivo', '400 20px Montserrat', '500 20px Montserrat', '600 20px Montserrat', '700 20px Montserrat'].map(f => document.fonts.load(f, probe))), new Promise(r => setTimeout(r, 4000))])} catch (e) {}
 })());
 const font = (ctx, w, s, fam = SANS, it = '') => ctx.font = it + w + ' ' + s + 'px ' + fam;
 function text(ctx, s, x, y, o = {}){
   font(ctx, o.w || (o.f === SERIF ? 800 : 400), o.s || 24, o.f || SANS, o.i ? 'italic ' : ''); ctx.fillStyle = o.c || C.ink; ctx.textAlign = o.a || 'left'; ctx.textBaseline = 'alphabetic';
-  s = String(s ?? ''); if (o.ls) {try {ctx.letterSpacing = o.ls + 'px'} catch (e) {}}
+  s = String(s ?? ''); if (FX && !o.raw) s = FX.lt(s); if (o.ls) {try {ctx.letterSpacing = o.ls + 'px'} catch (e) {}}
+  if (FX && o.max) FX.fit(ctx, s, o.max, o.s || 24, z => font(ctx, o.w || (o.f === SERIF ? 800 : 400), z, o.f || SANS, o.i ? 'italic ' : ''));
   if (o.max) while (ctx.measureText(s).width > o.max && s.length > 2) s = s.slice(0, -2) + '…';
   ctx.fillText(s, x, y); const w = ctx.measureText(s).width; try {ctx.letterSpacing = '0px'} catch (e) {} return w;
 }
 function wrap(ctx, s, x, y, maxW, lh, o = {}){
-  font(ctx, o.w || (o.f === SERIF ? 800 : 400), o.s || 24, o.f || SANS, o.i ? 'italic ' : ''); const words = String(s || '').split(/\s+/); let line = '', n = 0;
+  if (FX && !o.raw) {s = FX.lt(String(s || '')); o = {...o, raw:1}}
+  font(ctx, o.w || (o.f === SERIF ? 800 : 400), o.s || 24, o.f || SANS, o.i ? 'italic ' : ''); const words = String(s || '').split(FX ? FX.sp : /\s+/); let line = '', n = 0;
   for (const w of words) {const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) {if (!o.lines || n < o.lines - 1) text(ctx, line, x, y + n * lh, o); n++; line = w} else line = t}
   if (line && (!o.lines || n < o.lines)) {text(ctx, line, x, y + n * lh, o); n++} return Math.min(n, o.lines || n) * lh;
 }
@@ -100,7 +103,7 @@ const costs = (net, vatP) => [{n:'НДС (VAT)', pct:vatP || 5, w:'до пере
 const pctS = v => String(v).replace('.', ',') + '%';
 
 async function pages(OFFER, AGENT, D, UK, P){
-  await fonts(); if (!brand.d) {brand.d = await load('img/logo.png'); brand.w = await load('img/logo-white.png')}
+  await fonts(); FX = window.KPFX ? window.KPFX.pdf(OFFER) : null; if (!brand.d) {brand.d = await load('img/logo.png'); brand.w = await load('img/logo-white.png')}
   const PJ = Object.fromEntries(D.projects.map(p => [p.id, p]));
   const out = [], links = [];
   const d = new Date(), dateS = String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
@@ -135,6 +138,7 @@ async function pages(OFFER, AGENT, D, UK, P){
     text(ctx, 'ВАШ АГЕНТ', ax, 1580, {s:16, w:600, c:C.mut, ls:4});
     text(ctx, AGENT.fn + ' ' + AGENT.ln, ax, 1622, {s:30, f:SERIF, c:C.ink, max:450});
     text(ctx, [AGENT.agency, AGENT.phone].filter(Boolean).join(' · '), ax, 1660, {s:20, w:500, c:C.mut, max:450});
+    if (FX) text(ctx, FX.cover(P && P.t ? money(P.t) : '', items.length > 1), M, 1716, {s:17, w:500, c:C.mut, max:W - 2 * M, raw:1});
   }
 
   /* 2. one page per unit (+ the developer's unit sheet when there is one) */
@@ -156,11 +160,12 @@ async function pages(OFFER, AGENT, D, UK, P){
     y += 54;
     const pr = num(it.price), full = num(it.full), sc = pr ? schedule(p, pidx(p.id), pr) : null;
     // price + key numbers
-    text(ctx, 'СТОИМОСТЬ', M, y, {s:17, w:700, c:C.teal, ls:4});
+    const pl = text(ctx, 'СТОИМОСТЬ', M, y, {s:17, w:700, c:C.teal, ls:4});
+    if (FX && pr) text(ctx, money(pr), M + pl + 24, y, {s:19, w:600, c:C.mut, raw:1});
     text(ctx, pr ? money(pr) : 'По запросу', M, y + 84, {s:80, f:SERIF, c:C.tealD, max:560});
     let ly = y + 132;
     if (full > pr && pr) {const w = text(ctx, money(full), M, ly, {s:26, f:SERIF, c:C.mut}); ctx.fillStyle = C.mut; ctx.fillRect(M, ly - 9, w, 2); text(ctx, 'скидка агента ' + money(full - pr), M + w + 18, ly - 2, {s:19, w:600, c:C.teal}); ly += 42}
-    if (sc) {const ct = costs(sc.net, sc.vatP).reduce((a, c) => a + c.amt, 0); text(ctx, '+ расходы покупателя ≈ ' + money(ct) + ' (НДС, гербовый сбор, титул, юрист)', M, ly, {s:19, w:500, c:C.mut, max:600}); ly += 36}
+    if (sc) {const ct = costs(sc.net, sc.vatP).reduce((a, c) => a + c.amt, 0); text(ctx, '+ расходы покупателя ≈ ' + money(ct) + ' (НДС, гербовый сбор, титул, юрист)', M, ly, {s:19, w:500, c:C.mut, max:FX ? 555 : 600}); ly += 36}
     if (sc) {
       const px = 660, pw = W - M - px, mo = sc.rows.filter(r => r.cnt > 1), bh = 214;
       ctx.fillStyle = C.mist; ctx.fillRect(px, y - 46, pw, bh); marble(ctx, im['tex-marble-light'], px, y - 46, pw, bh, .4); wood(ctx, im['tex-wood'], px, y - 46, 7, bh);
@@ -312,10 +317,11 @@ async function pages(OFFER, AGENT, D, UK, P){
     y += 220; [['WhatsApp', AGENT.phone], ['Email', AGENT.email], ['Город', AGENT.city]].filter(r => r[1]).forEach(([k, v], i) => {text(ctx, k.toUpperCase(), M, y + i * 64, {s:15, w:600, c:C.aqua, ls:3}); text(ctx, v, M + 200, y + i * 64, {s:26, w:500, c:'#fff'})});
     const ph = String(AGENT.phone || '').replace(/\D/g, '');
     if (ph) {const bx = M, by = y + 220, bw = 460, bh = 86; ctx.fillStyle = C.wa; ctx.fillRect(bx, by, bw, bh); text(ctx, 'НАПИСАТЬ В WHATSAPP', bx + bw / 2, by + 54, {s:21, w:700, c:'#fff', a:'center', ls:3}); links.push({pg:out.length - 1, x:bx, y:by, w:bw, h:bh, url:'https://wa.me/' + ph})}
+    if (FX) wrap(ctx, FX.note, M, HH - 156, W - 2 * M, 26, {s:16, c:'rgba(255,255,255,.85)', raw:1});
     wrap(ctx, 'Предложение носит информационный характер. Цены, наличие и условия оплаты подтверждает застройщик Dashad Group на дату сделки. Изображения могут быть визуализациями.', M, HH - 90, W - 2 * M, 26, {s:16, c:'rgba(255,255,255,.6)'});
   }
 
-  out.forEach((cv, i) => {if (i === 0 || i === out.length - 1) return; const ctx = cv.getContext('2d'); const onDark = ctx.getImageData(W - M, HH - 40, 1, 1).data[0] < 90, col = onDark ? '#E9D8CC' : C.mut; text(ctx, (i + 1) + ' / ' + out.length, W - M, HH - 34, {a:'right', s:15, w:600, c:col}); text(ctx, 'Dashad Group · КП · ' + dateS + (OFFER.client ? ' · ' + OFFER.client : ''), M, HH - 34, {s:15, w:500, c:col, max:800})});
+  out.forEach((cv, i) => {if (i === 0 || i === out.length - 1) return; const ctx = cv.getContext('2d'); const onDark = ctx.getImageData(W - M, HH - 40, 1, 1).data[0] < 90, col = onDark ? '#E9D8CC' : C.mut; text(ctx, (i + 1) + ' / ' + out.length, W - M, HH - 34, {a:'right', s:15, w:600, c:col}); const fw = text(ctx, 'Dashad Group · КП · ' + dateS + (OFFER.client ? ' · ' + OFFER.client : ''), M, HH - 34, {s:15, w:500, c:col, max:800}); if (FX) text(ctx, '· ' + FX.rate, M + fw + 6, HH - 34, {s:15, w:500, c:col, raw:1})});
   return {canvases:out, links};
 }
 

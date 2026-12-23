@@ -614,3 +614,10 @@ footer.f{border-top:5px solid transparent;border-image:var(--wood) 30 / 5px 0 0 
 
 .lines .mutd small{display:block;font-size:11.5px;opacity:.85}
 .lines .bcn span{font-size:11.5px;line-height:1.4}
+
+/* currency of the KP (fx.js) */
+.fxbox{margin:14px 0 6px}
+.fxbox>span{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--mut);margin-bottom:7px}
+.fxbox .fxseg button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 11px;font:700 12px/1.15 var(--serif);color:var(--teal-d);min-height:40px;transition:.2s}
+.fxbox .fxseg button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+[data-fx] .gh b{white-space:nowrap;flex:none}
