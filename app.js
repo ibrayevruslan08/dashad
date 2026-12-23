@@ -1,6 +1,8 @@
 /* Dashad Group agent portal (based on the Kensington Cyprus portal): public showcase of all projects + agent cabinet */
 {
 const D = window.KI;
+/* currency of the offer: fx.js */
+const FX = window.KPFX || {init(){}, box:() => '', attr:() => '', wa:s => s, on:() => false};
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 const num = v => {const n = parseFloat(String(v ?? '').replace(/[^\d.,]/g, '').replace(',', '.')); return isFinite(n) ? n : 0};
@@ -257,9 +259,10 @@ function builder(){
       '<label class="mi"><span>Площадь, м²</span><input data-i="' + i + '" data-k="area" inputmode="decimal" value="' + esc(it.area) + '"></label>' +
       '<label class="mi"><span>Цена, £</span><input data-i="' + i + '" data-k="price" inputmode="numeric" value="' + esc(it.price) + '" placeholder="по запросу"></label>' +
       '<label class="mi"><span>Скидка, £</span><input data-i="' + i + '" data-k="disc" inputmode="numeric" value="' + esc(it.disc) + '" placeholder="0"></label></div></div>').join('');
-  return '<div class="panel kb" id="kb"><div class="ph2"><h2>Конструктор КП</h2><small>' + (o.items.length ? 'сохраняется автоматически' : '') + '</small></div>' +
+  return '<div class="panel kb" id="kb"' + FX.attr(o) + '><div class="ph2"><h2>Конструктор КП</h2><small>' + (o.items.length ? 'сохраняется автоматически' : '') + '</small></div>' +
     '<div class="cover" style="' + (fu ? 'background-image:url(' + img(fu.img, 1) + ')' : '') + '">' + (f ? '<span>' + esc(itemLabel(f)) + (o.items.length > 1 ? ' + ещё ' + (o.items.length - 1) : '') + '</span>' : 'Добавьте юниты из таблицы кнопкой «+ КП»') + '</div>' +
     '<label class="mi"><span>Подпись на обложке · необязательно</span><input id="k-client" value="' + esc(o.client) + '" placeholder="Например: «Для Анны» или оставьте пустым"></label><p class="hint">' + ic('info') + '<span>Данные клиента не нужны: КП собирается без имени и телефона и не передаёт их застройщику.</span></p>' +
+    FX.box(o) +
     items +
     p.groups.filter(g => g.p.plans && g.p.plans.length > 1).map(g => {const k0 = Math.min(pIdx(o, g.pid), g.p.plans.length - 1); return '<div class="plansel"><span class="plh">План оплаты · ' + esc(g.p.short) + '</span><div class="pbtn">' + g.p.plans.map((P, k) => '<button type="button" data-pl="' + g.pid + ':' + k + '" aria-pressed="' + (k === k0) + '">' + esc(P.n) + (P.disc ? '<small>−' + String(P.disc).replace('.', ',') + '%</small>' : P.rent ? '<small>аренда</small>' : '') + '</button>').join('') + '</div><p>' + esc(g.p.plans[k0].t) + '</p></div>'}).join('') +
     '<div class="lines" id="klines">' + linesHtml(p) + '</div>' +
@@ -285,7 +288,7 @@ function offersView(){
   const q = QUERY.toLowerCase(), lab = i => i.pid ? itemLabel(i) : (i.name || i.unit || i.type || '');
   const list = OFFERS.filter(o => !q || (o.client + ' ' + o.items.map(lab).join(' ')).toLowerCase().includes(q)).slice().sort((a, b) => (b.updated || '').localeCompare(a.updated || ''));
   return '<div class="panel offers"><div class="ph2"><h2>Мои КП</h2><small style="color:var(--mut)">' + OFFERS.length + ' всего</small></div><table class="stack"><thead><tr><th>КП</th><th>Объекты</th><th>Сумма</th><th>Дата</th><th>Статус</th><th></th></tr></thead><tbody>' +
-    list.map(o => '<tr><td class="u0"><b>' + esc(o.client || 'КП от ' + fdate(o.created || o.updated)) + '</b><br><small style="color:var(--mut)">' + esc(planNames(o)) + '</small></td><td>' + o.items.map(i => esc(lab(i))).join(', ') + '</td><td><b>' + money(netTotal(o)) + '</b></td><td>' + esc(fdate(o.updated)) + '</td><td><span class="st ' + (o.status === 'sent' ? 'sent' : 'd') + '">' + (o.status === 'sent' ? 'Отправлено' : 'Черновик') + '</span></td><td style="white-space:nowrap"><button class="btn sm" data-open="' + esc(o.id) + '">Открыть</button>' + '<a class="btn sm wa" target="_blank" rel="noopener" title="Напомнить клиенту в WhatsApp" aria-label="Напомнить клиенту в WhatsApp" href="' + esc(followLink(o)) + '">' + ic('wa') + '</a>' + '<button class="btn sm gh" data-del="' + esc(o.id) + '" aria-label="Удалить">' + ic('trash') + '</button></td></tr>').join('') + '</tbody></table></div>';
+    list.map(o => '<tr><td class="u0"><b>' + esc(o.client || 'КП от ' + fdate(o.created || o.updated)) + '</b><br><small style="color:var(--mut)">' + esc(planNames(o)) + '</small></td><td>' + o.items.map(i => esc(lab(i))).join(', ') + '</td><td' + FX.attr(o) + '><b>' + money(netTotal(o)) + '</b></td><td>' + esc(fdate(o.updated)) + '</td><td><span class="st ' + (o.status === 'sent' ? 'sent' : 'd') + '">' + (o.status === 'sent' ? 'Отправлено' : 'Черновик') + '</span></td><td style="white-space:nowrap"><button class="btn sm" data-open="' + esc(o.id) + '">Открыть</button>' + '<a class="btn sm wa" target="_blank" rel="noopener" title="Напомнить клиенту в WhatsApp" aria-label="Напомнить клиенту в WhatsApp" href="' + esc(followLink(o)) + '">' + ic('wa') + '</a>' + '<button class="btn sm gh" data-del="' + esc(o.id) + '" aria-label="Удалить">' + ic('trash') + '</button></td></tr>').join('') + '</tbody></table></div>';
 }
 const planNames = o => groups(o).filter(g => g.sc).map(g => g.p.short + ' · ' + g.sc.P.n).join(', ');
 function followLink(o){
@@ -390,7 +393,7 @@ function waText(){
   if (p.t) {L.push(''); L.push('Итого к оплате: ' + money(p.t))}
   if (OFFER.note) {L.push(''); L.push(OFFER.note)}
   L.push(''); L.push('PDF с фото, планировками, вариантами оплаты и календарём платежей отправляю следующим сообщением.'); L.push(''); L.push(AGENT.fn + ' ' + AGENT.ln + ', ' + AGENT.agency + ' · ' + AGENT.phone);
-  return L.join('\n');
+  return FX.wa(L.join('\n'), OFFER, {main:x => x.startsWith('Итого к оплате')});
 }
 const waLink = () => 'https://wa.me/?text=' + encodeURIComponent(waText());
 async function doPdf(){if (!(await saveOffer())) return; const b = await buildPdf(); if (b && await download(b)) {await saveOffer('sent'); toast('PDF готов и сохранён в «Мои КП»')}}
@@ -495,6 +498,7 @@ const onScroll = () => $('#nav').classList.toggle('solid', scrollY > 40);
 addEventListener('scroll', onScroll, {passive:true});
 addEventListener('hashchange', route);
 
+FX.init({offer:() => OFFER, save:saveDraft, render(){buildPdf.last = null; refreshBuilder()}, toast});
 renderPublic();
 const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => {if (x.isIntersecting) {x.target.classList.add(x.target.id === 'loc' ? 'seen' : 'in'); io.unobserve(x.target)}}), {threshold:.12}) : null;
 if (io) {$$('.rv').forEach(el => io.observe(el)); io.observe($('#loc'))} else {$$('.rv').forEach(el => el.classList.add('in')); $('#loc').classList.add('seen')}
