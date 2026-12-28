@@ -752,3 +752,20 @@ table.adm-t.sm{min-width:0}
 .srch input{-webkit-appearance:none;appearance:none;box-shadow:none}
 .fl select,.fl.sm select{padding-right:34px}
 .ast{padding-right:28px;background-position:right 10px center}
+
+/* a form taller than the window scrolls: on low laptop screens its button was out of reach */
+.dlg:not(.lbd){max-height:calc(100vh - 24px);overflow:auto}
+
+/* link to the Lavita portal */
+.lvs{padding-top:0;background:#fff}
+.lvb{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:22px;min-height:420px;padding:38px 42px;background:#38330F center 38%/cover;color:#fff;text-decoration:none;isolation:isolate;overflow:hidden}
+.lvb:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(31,28,11,.86) 0%,rgba(31,28,11,.72) 42%,rgba(31,28,11,.12) 78%),linear-gradient(180deg,rgba(31,28,11,0) 45%,rgba(31,28,11,.6) 100%)}
+.lvb>img{width:160px;height:auto;flex:none}
+.lvb-t{display:grid;gap:10px;max-width:640px}
+.lvb-t small{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#F0E199}
+.lvb-t b{font:500 clamp(28px,3.4vw,42px)/1.08 var(--serif)}
+.lvb-t>span{font-size:15.5px;line-height:1.6;color:rgba(255,255,255,.9)}
+.lvb-t .btn{justify-self:start;margin-top:8px;font-style:normal}
+.pcards+.lvb{margin-top:28px}
+.side nav a.lv i{background:#E3D27A}
+@media (max-width:640px){.lvb:before{background:linear-gradient(180deg,rgba(31,28,11,.1) 0%,rgba(31,28,11,.74) 38%,rgba(31,28,11,.92) 100%)}.lvb{gap:20px;min-height:460px;padding:26px 22px}.lvb>img{width:130px}.lvb-t .btn{justify-self:stretch;justify-content:center}}

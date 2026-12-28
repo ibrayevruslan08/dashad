@@ -1,5 +1,10 @@
 /* Translations: [Russian template, English, Türkçe, Polski, Deutsch]. Numbers in the Russian text are {0}, {1}… */
 window.CCD = [
+["Новое направление Dashad Group", "New from Dashad Group", "Dashad Group'tan yeni", "Nowość od Dashad Group", "Neu von Dashad Group"],
+["Клубный отдых на курорте Lavita", "Holiday club at Lavita Beach Resort", "Lavita tatil köyünde kulüp tatili", "Klub wakacyjny w kurorcie Lavita", "Ferienclub im Resort Lavita"],
+["Не покупка квартиры, а 7 ночей в год на 25 лет. Свой портал агента: подбор недели, КП в PDF и WhatsApp, готовая реклама.", "Not a property purchase, but 7 nights a year for 25 years. It has its own agent portal: week finder, offers in PDF and WhatsApp, ready-made adverts.", "Daire alımı değil, 25 yıl boyunca yılda 7 gece. Kendi acente portalı var: hafta seçimi, PDF ve WhatsApp teklifleri, hazır reklamlar.", "To nie zakup mieszkania, lecz 7 nocy w roku przez 25 lat. Osobny portal agenta: dobór tygodnia, oferty w PDF i WhatsApp, gotowe reklamy.", "Kein Wohnungskauf, sondern 7 Nächte pro Jahr für 25 Jahre. Mit eigenem Agentenportal: Wochenauswahl, Angebote als PDF und per WhatsApp, fertige Werbung."],
+["Открыть портал Lavita", "Open the Lavita portal", "Lavita portalını aç", "Otwórz portal Lavita", "Lavita-Portal öffnen"],
+["Lavita · отдых", "Lavita · holidays", "Lavita · tatil", "Lavita · wakacje", "Lavita · Urlaub"],
 ["Вход через Google", "Google sign-in", "Google ile giriş", "Logowanie przez Google", "Anmeldung mit Google"],
 ["вход через Google", "signs in with Google", "Google ile giriş yapıyor", "loguje się przez Google", "meldet sich mit Google an"],
 ["или по номеру телефона", "or with your phone number", "veya telefon numarasıyla", "lub numerem telefonu", "oder mit Telefonnummer"],
