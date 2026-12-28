@@ -299,11 +299,16 @@ const offerTotal = o => (o.items || []).reduce((s, i) => s + schedule(i.price, i
 const offerName = o => o.title || (o.items || []).map(i => UK[i.key] ? typeOf(UK[i.key]).name + ' ' + ulabel(UK[i.key]) : '').filter(Boolean).join(', ') || 'Без названия';
 /* ---------- render: landing ---------- */
 const brandHtml = light => '<a class="brand' + (light ? ' light' : '') + '" href="#/"><img src="img/' + (light ? 'logo-dg-hw' : 'logo-dg-h') + '.png" alt="Dashad Group"><span data-notr>' + esc(I18.tr('Портал агента')).replace(' ', ' <br>') + '</span></a>';
+/* Lavita is sold on a portal of its own (repository lavita-portal): it is a holiday club, not real estate */
+const LAVITA = 'https://ibrayevruslan08.github.io/lavita-portal/';
+const lavitaBox = () => `<a class="lvb" href="${LAVITA}" target="_blank" rel="noopener" style="background-image:url(${img('lavita')})">
+  <img src="img/logo-lavita-w.png" alt="Lavita Beach Resort"><span class="lvb-t"><small>Новое направление Dashad Group</small><b>Клубный отдых на курорте Lavita</b>
+  <span>Не покупка квартиры, а 7 ночей в год на 25 лет. Свой портал агента: подбор недели, КП в PDF и WhatsApp, готовая реклама.</span><i class="btn gold">Открыть портал Lavita ${ic('arrow')}</i></span></a>`;
 function landing(){
   const all = UNITS.filter(u => u.st === 'a'), ph = PJ.sel, newP = D.projects;
   return `<div class="pub">
   <header class="nav" id="nav"><div class="wrap">${brandHtml(true)}
-    <nav class="links"><a href="#projects">Проекты</a><a href="#feat">Selaron</a><a href="#how">Как это работает</a><a href="#contacts">Контакты</a></nav>
+    <nav class="links"><a href="#projects">Проекты</a><a href="#feat">Selaron</a><a href="#lavita" data-notr>Lavita</a><a href="#how">Как это работает</a><a href="#contacts">Контакты</a></nav>
     <div class="nav-r">${langSel('dk')}${ME ? `<a class="btn sm gold" href="#/units">Мой кабинет</a>` : `<button class="btn sm ghost-w" data-act="login">Войти</button><button class="btn sm gold" data-act="reg">Регистрация</button>`}</div>
   </div></header>
   <section class="hero">
@@ -334,6 +339,7 @@ function landing(){
       ${ME ? `<a class="btn gold" href="#/p/sel">Открыть проект ${ic('arrow')}</a>` : `<button class="btn gold" data-act="reg">Получить доступ к ценам ${ic('arrow')}</button>`}
     </div>
   </div></section>
+  <section id="lavita" class="sec lvs"><div class="wrap">${lavitaBox()}</div></section>
   <section id="how" class="sec how"><div class="wrap">
     <div class="sh"><div><div class="eyebrow dk">Как это работает</div><h2>КП в два клика</h2></div></div>
     <ol class="steps">
@@ -396,7 +402,7 @@ function shell(view, body){
   return `<div class="app">
   <aside class="side" id="side">${brandHtml(true)}
     <nav>${VIEWS.map(([v, n, i]) => `<a href="#/${v}" class="${view === v ? 'on' : ''}"${v === 'offer' ? ' data-act="kp-open"' : ''}>${ic(i)}<span>${n}</span>${v === 'offer' ? `<em id="kpn"${OFFER.items.length ? '' : ' hidden'}>${OFFER.items.length}</em>` : ''}</a>`).join('')}
-    <div class="side-sec">Проекты</div>${D.projects.map(p => {const n = UNITS.filter(u => u.pid === p.id && u.st === 'a').length; return `<a class="pj" href="#/units" data-act="flt" data-p="${p.id}"><i></i><span>${esc(p.short)}</span><small>${n}</small></a>`}).join('')}</nav>
+    <div class="side-sec">Проекты</div>${D.projects.map(p => {const n = UNITS.filter(u => u.pid === p.id && u.st === 'a').length; return `<a class="pj" href="#/units" data-act="flt" data-p="${p.id}"><i></i><span>${esc(p.short)}</span><small>${n}</small></a>`}).join('')}<a class="pj lv" href="${LAVITA}" target="_blank" rel="noopener"><i></i><span>Lavita · отдых</span><small>↗</small></a></nav>
     ${langHtml('side-l')}
     <div class="side-me"><div class="av">${esc(((ME.fn || '')[0] || '') + ((ME.ln || '')[0] || ''))}</div><div><b>${esc(ME.fn + ' ' + (ME.ln || ''))}</b><span>${esc(ME.agency || '')}</span></div><button data-act="logout" title="Выйти" aria-label="Выйти">${ic('out')}</button></div>
   </aside>
@@ -559,7 +565,7 @@ function refreshCalc(focusEl){
 
 /* ---------- projects ---------- */
 function projectsView(){
-  return head('Проекты', 'Описание, генплан, инфраструктура и материалы застройщика') + `<div class="pcards in">${D.projects.map(pcard).join('')}</div>`;
+  return head('Проекты', 'Описание, генплан, инфраструктура и материалы застройщика') + `<div class="pcards in">${D.projects.map(pcard).join('')}</div>${lavitaBox()}`;
 }
 function pcard(p){
   const a = avail(p);
